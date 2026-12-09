@@ -1,19 +1,18 @@
-import * as _ from 'underscore';
 import {
   ExecutorContext,
   readProjectConfiguration,
   runExecutor,
 } from '@nrwl/devkit';
 import { FsTree } from 'nx/src/generators/tree';
-
+import type { DataOnlyRecord } from '../../models/dataOnlyRecord';
+import { asyncIteratorToArray } from '../../utilities/asyncIteratorToArray';
 import { ChainExecutorSchema } from './schema';
-import { asyncIteratorToArray } from '../../utilities/iterableHelpers';
 
-type TargetSpecification = {
+interface TargetSpecification extends DataOnlyRecord {
   project: string;
   target: string;
   configuration?: string;
-};
+}
 
 const toTarget = (project: string, target: string, configuration?: string) => {
   return {
@@ -25,25 +24,26 @@ const toTarget = (project: string, target: string, configuration?: string) => {
 
 const negotiateTargetConfigurations = (
   targets: Array<TargetSpecification>,
-  context: ExecutorContext
+  context: ExecutorContext,
 ): Array<TargetSpecification> => {
-  if (context.configurationName === undefined) {
+  const { configurationName, projectName } = context;
+
+  if (configurationName === undefined || projectName === undefined) {
     return targets;
   }
 
   console.log('\n🤝 Negotiating target configurations...\n');
 
   const tree = new FsTree(context.root, false);
-  const projectConfig = readProjectConfiguration(tree, context.projectName);
+  const projectConfig = readProjectConfiguration(tree, projectName);
 
-  return _.map(targets, (targetSpec) => {
-    const projectTarget = projectConfig.targets[targetSpec.target];
+  return targets.map((targetSpec) => {
+    const projectTarget = projectConfig.targets?.[targetSpec.target];
 
-    const negotiatedConfig = _.contains(
-      _.keys(projectTarget.configurations),
-      context.configurationName
-    )
-      ? context.configurationName
+    const negotiatedConfig = Object.keys(
+      projectTarget?.configurations ?? {},
+    ).includes(configurationName)
+      ? configurationName
       : undefined;
 
     return {
@@ -55,39 +55,42 @@ const negotiateTargetConfigurations = (
 
 export default async function (
   options: ChainExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
-  let { preTargets, postTargets, run, stages, targets } = options;
+  let preTargets = options.preTargets ?? [];
+  let targets = options.targets ?? [];
+  let postTargets = options.postTargets ?? [];
   const { projectName, configurationName } = context;
-
-  preTargets = preTargets || [];
-  targets = targets || [];
-  postTargets = postTargets || [];
 
   if (projectName === undefined) {
     throw new Error('You must specify a project!');
   }
 
-  if (stages !== undefined) {
-    const explicitStages = run || [];
-    run = run || _.keys(stages);
+  const allStages = options.stages;
 
-    let stagesToRun = _.intersection(_.keys(stages), run);
-    stagesToRun = _.filter(
-      stagesToRun,
+  if (allStages !== undefined) {
+    const explicitStages = options.run ?? [];
+    const run = options.run ?? Object.keys(allStages);
+
+    let stagesToRun = Object.keys(allStages).filter((item) =>
+      run.includes(item),
+    );
+    stagesToRun = stagesToRun.filter(
       (stage) =>
-        _.contains(explicitStages, stage) || stages[stage].explicit !== true
+        explicitStages.includes(stage) || allStages[stage].explicit !== true,
     );
 
     console.log(
       `\n💡 Limiting chain execute to stages ${['root', ...stagesToRun].join(
-        ','
-      )}...\n`
+        ',',
+      )}...\n`,
     );
 
-    stages = _.pick(stages, ...stagesToRun);
+    const stages = Object.fromEntries(
+      Object.entries(allStages).filter(([key]) => stagesToRun.includes(key)),
+    );
 
-    _.each(_.values(stages), (stage) => {
+    Object.values(stages).forEach((stage) => {
       if (stage.preTargets !== undefined) {
         preTargets = preTargets.concat(stage.preTargets);
       }
@@ -102,16 +105,12 @@ export default async function (
     });
   }
 
-  if (preTargets !== undefined) {
-    targets = _.uniq(preTargets).concat(targets);
-  }
+  targets = [...new Set(preTargets)]
+    .concat(targets)
+    .concat([...new Set(postTargets)]);
 
-  if (postTargets !== undefined) {
-    targets = targets.concat(_.uniq(postTargets));
-  }
-
-  let targetsToRun = _.map(targets, (target) =>
-    toTarget(projectName, target, configurationName)
+  let targetsToRun = targets.map((target) =>
+    toTarget(projectName, target, configurationName),
   );
   targetsToRun = negotiateTargetConfigurations(targetsToRun, context);
 
@@ -119,7 +118,7 @@ export default async function (
     success: false,
   });
 
-  _.each(targetsToRun, (target) => {
+  targetsToRun.forEach((target) => {
     stack = stack
       .then(async () => {
         const targetString =
@@ -132,11 +131,11 @@ export default async function (
         const asyncResults = await runExecutor(
           target,
           { verbose: context.isVerbose },
-          context
+          context,
         );
         const results = await asyncIteratorToArray(asyncResults);
 
-        const success = _.all(results, (r) => r.success === true);
+        const success = results.every((r) => r.success === true);
 
         if (!success) throw new Error('Executor failed');
 

@@ -1,5 +1,4 @@
 import { Tree } from '@nrwl/devkit';
-
 import dotnetGenerator from '../project/generator';
 import { DotnetGeneratorSchema } from '../project/schema';
 import { WebApiGeneratorSchema } from './schema';

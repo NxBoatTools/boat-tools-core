@@ -1,6 +1,3 @@
-import * as _ from 'underscore';
-import * as path from 'path';
-import { ExecutorContext } from '@nrwl/devkit';
 import {
   copyFileSync,
   existsSync,
@@ -8,12 +5,13 @@ import {
   mkdirSync,
   readdirSync,
 } from 'fs';
-
+import * as path from 'path';
+import { ExecutorContext } from '@nrwl/devkit';
 import { HelmCopyValuesExecutorSchema } from './schema';
 
 export default async function runExecutor(
   options: HelmCopyValuesExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   let { projectHelmPath, outputPath } = options;
   const { projectName, root } = context;
@@ -37,7 +35,7 @@ export default async function runExecutor(
 
   if (!existsSync(projectHelmPath)) {
     throw new Error(
-      `Unable to locate helm path for project, '${projectHelmPath}'`
+      `Unable to locate helm path for project, '${projectHelmPath}'`,
     );
   }
 
@@ -45,7 +43,7 @@ export default async function runExecutor(
 
   const files = readdirSync(projectHelmPath);
 
-  _.each(files, (file) => {
+  files.forEach((file) => {
     const srcFilePath = path.join(projectHelmPath, file);
     const outFilePath = path.join(outputPath, file);
 

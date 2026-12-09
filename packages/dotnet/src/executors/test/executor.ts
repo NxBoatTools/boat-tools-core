@@ -1,20 +1,19 @@
-import * as _ from 'underscore';
+import { copyFileSync, existsSync, rmSync } from 'fs';
 import * as path from 'path';
 import { ExecutorContext } from '@nrwl/devkit';
-import { copyFileSync, existsSync, rmSync } from 'fs';
-import { sync as globSync } from 'glob';
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
 import { spawnAsync } from '@nx-boat-tools/common';
-
+import { sync as globSync } from 'glob';
 import { TestDotnetExecutorSchema } from './schema';
 
-interface NormalizedOptions extends TestDotnetExecutorSchema {
+interface NormalizedOptions extends TestDotnetExecutorSchema, DataOnlyRecord {
   projectName: string;
   projectRoot: string;
 }
 
 function normalizeOptions(
   options: TestDotnetExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ): NormalizedOptions {
   let { srcPath, outputPath, coveragePath, collector } = options;
   const { root, projectName } = context;
@@ -25,7 +24,7 @@ function normalizeOptions(
 
   if (srcPath === undefined || srcPath === '') {
     throw new Error(
-      'You must specify the location of the csproj file for the project.'
+      'You must specify the location of the csproj file for the project.',
     );
   }
 
@@ -57,7 +56,7 @@ function normalizeOptions(
   };
 }
 
-export async function runTestCommand(options: NormalizedOptions) {
+async function runTestCommand(options: NormalizedOptions) {
   const {
     projectName,
     srcPath,
@@ -75,12 +74,12 @@ export async function runTestCommand(options: NormalizedOptions) {
   args.push(`--results-directory ${coveragePath}`);
   args.push(`--collect "${collector}"`);
   args.push(
-    configuration === undefined ? '' : `--configuration ${configuration}`
+    configuration === undefined ? '' : `--configuration ${configuration}`,
   );
   args.push(runtimeID === undefined ? '' : `--runtime ${runtimeID}`);
   args.push(additionalArgs === undefined ? '' : additionalArgs);
 
-  const argString = _.without(args, '').join(' ');
+  const argString = args.filter((item) => item !== '').join(' ');
 
   console.log(`🔬 Testing .Net Project '${projectName}'...\n`);
   console.log(await spawnAsync(`dotnet test ${argString}`));
@@ -89,25 +88,26 @@ export async function runTestCommand(options: NormalizedOptions) {
 function moveCoverageFile(options: NormalizedOptions) {
   console.log('🗜 Collapsing attachements...\n');
 
-  const files = globSync(path.join(options.coveragePath, '**', '*'), {
+  const coveragePath = options.coveragePath ?? '';
+  const files = globSync(path.join(coveragePath, '**', '*'), {
     nodir: true,
   });
 
   let dirs: Array<string> = [];
 
-  _.each(files, (file) => {
-    copyFileSync(file, path.join(options.coveragePath, path.basename(file)));
+  files.forEach((file) => {
+    copyFileSync(file, path.join(coveragePath, path.basename(file)));
     dirs.push(path.dirname(file));
   });
 
-  dirs = _.uniq(dirs);
+  dirs = [...new Set(dirs)];
 
-  _.each(dirs, (dir) => rmSync(dir, { recursive: true, force: true }));
+  dirs.forEach((dir) => rmSync(dir, { recursive: true, force: true }));
 }
 
 export default async function run(
   options: TestDotnetExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   const normalizedOptions = normalizeOptions(options, context);
 

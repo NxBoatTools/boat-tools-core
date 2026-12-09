@@ -70,10 +70,7 @@ Although the `run-dotnet-command` executor can be called directly, it's mostly i
 ```typescript
 //executor.ts
 
-export default async function runExecutor(
-  options: CleanDotnetExecutorSchema,
-  context: ExecutorContext
-) {
+export default async function runExecutor(options: CleanDotnetExecutorSchema, context: ExecutorContext) {
   const dotnetOptions: DotNetCommandExecutorSchema = {
     ...options,
     action: 'clean',
@@ -119,18 +116,18 @@ The following workspace configuration illustrates a possible dotnet `build` targ
           "options": {
             "srcPath": "apps/example/example.sln",
             "outputPath": "dist/apps/example",
-            "configuration": "Debug"
+            "configuration": "Debug",
           },
           "configurations": {
             "prod": {
               "configuration": "Release",
-              "additionalArgs": "--nologo"
-            }
-          }
-        }
-      }
-    }
-  }
+              "additionalArgs": "--nologo",
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -192,18 +189,18 @@ The following workspace configuration illustrates a possible dotnet `clean` targ
           "options": {
             "srcPath": "apps/example/example.sln",
             "outputPath": "dist/apps/example",
-            "configuration": "Debug"
+            "configuration": "Debug",
           },
           "configurations": {
             "prod": {
               "configuration": "Release",
-              "additionalArgs": "--nologo"
-            }
-          }
-        }
-      }
-    }
-  }
+              "additionalArgs": "--nologo",
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -269,18 +266,18 @@ The following workspace configuration illustrates a possible dotnet `package` ta
           "options": {
             "srcPath": "apps/example/example.sln",
             "outputPath": "dist/apps/example",
-            "configuration": "Debug"
+            "configuration": "Debug",
           },
           "configurations": {
             "prod": {
               "configuration": "Release",
-              "additionalArgs": "--nologo"
-            }
-          }
-        }
-      }
-    }
-  }
+              "additionalArgs": "--nologo",
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -342,18 +339,18 @@ The following workspace configuration illustrates a possible dotnet `publish` ta
           "options": {
             "srcPath": "apps/example/example.sln",
             "outputPath": "dist/apps/example",
-            "configuration": "Debug"
+            "configuration": "Debug",
           },
           "configurations": {
             "prod": {
               "configuration": "Release",
-              "additionalArgs": "--nologo"
-            }
-          }
-        }
-      }
-    }
-  }
+              "additionalArgs": "--nologo",
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -415,18 +412,18 @@ The following workspace configuration illustrates a possible dotnet `run` target
           "options": {
             "srcPath": "apps/example/example.sln",
             "outputPath": "dist/apps/example",
-            "configuration": "Debug"
+            "configuration": "Debug",
           },
           "configurations": {
             "prod": {
               "configuration": "Release",
-              "additionalArgs": "--nologo"
-            }
-          }
-        }
-      }
-    }
-  }
+              "additionalArgs": "--nologo",
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -490,17 +487,17 @@ The following workspace configuration illustrates a possible dotnet `test` targe
           "options": {
             "srcPath": "apps/example/tests/Example.Tests/Example.Tests.csproj",
             "outputPath": "dist/apps/example",
-            "configuration": "Debug"
+            "configuration": "Debug",
           },
           "configurations": {
             "prod": {
-              "configuration": "Release"
-            }
-          }
-        }
-      }
-    }
-  }
+              "configuration": "Release",
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -556,12 +553,12 @@ The following workspace configuration illustrates a possible dotnet `run` target
         "dotnetVersion": {
           "executor": "@nx-boat-tools/dotnet:version",
           "options": {
-            "srcPath": "apps/example/example.sln"
-          }
-        }
-      }
-    }
-  }
+            "srcPath": "apps/example/example.sln",
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -619,70 +616,70 @@ The following is a full example of what's added to the project configuration for
           "options": {
             "srcPath": "./workspace-name.sln",
             "outputPath": "dist/apps/console-app",
-            "configuration": "Debug"
+            "configuration": "Debug",
           },
           "configurations": {
             "dev": {},
-            "prod": {}
-          }
+            "prod": {},
+          },
         },
         "clean": {
           "executor": "@nx-boat-tools/dotnet:clean",
           "options": {
             "srcPath": "./workspace-name.sln",
             "outputPath": "dist/apps/console-app",
-            "configuration": "Debug"
+            "configuration": "Debug",
           },
           "configurations": {
             "dev": {},
-            "prod": {}
-          }
+            "prod": {},
+          },
         },
         "dotnetVersion": {
           "executor": "@nx-boat-tools/dotnet:version",
           "options": {
-            "srcPath": "./workspace-name.sln"
+            "srcPath": "./workspace-name.sln",
           },
           "configurations": {
             "dev": {},
-            "prod": {}
-          }
+            "prod": {},
+          },
         },
         "package": {
           "executor": "@nx-boat-tools/dotnet:package",
           "options": {
             "srcPath": "./workspace-name.sln",
             "outputPath": "dist/apps/console-app",
-            "configuration": "Debug"
+            "configuration": "Debug",
           },
           "configurations": {
             "dev": {},
-            "prod": {}
-          }
+            "prod": {},
+          },
         },
         "run": {
           "executor": "@nx-boat-tools/dotnet:run",
           "options": {
             "srcPath": "./workspace-name.sln",
             "outputPath": "dist/apps/console-app",
-            "configuration": "Debug"
+            "configuration": "Debug",
           },
           "configurations": {
             "dev": {},
-            "prod": {}
-          }
+            "prod": {},
+          },
         },
         "version": {
           "executor": "@@jscutlery/semver:version",
           "options": {
             "commitMessageFormat": "chore(${projectName}): release version ${version}",
-            "postTargets": ["dotnetVersion"]
-          }
-        }
+            "postTargets": ["dotnetVersion"],
+          },
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 
@@ -865,33 +862,33 @@ The following is a full example of what's added to the project configuration whe
         "test": {
           "executor": "@nx-boat-tools/common:chain-execute",
           "options": {
-            "targets": ["testUnit", "testIntegration"]
-          }
+            "targets": ["testUnit", "testIntegration"],
+          },
         },
         "testIntegration": {
           "executor": "@nx-boat-tools/dotnet:test",
           "options": {
             "srcPath": "apps/my-app/tests/MyApp.IntegrationTests/MyApp.IntegrationTests.csproj",
-            "outputPath": "dist/apps/my-app"
-          }
+            "outputPath": "dist/apps/my-app",
+          },
         },
         "testUnit": {
           "executor": "@nx-boat-tools/dotnet:test",
           "options": {
             "srcPath": "apps/my-app/tests/MyApp.UnitTests/MyApp.UnitTests.csproj",
-            "outputPath": "dist/apps/my-app"
-          }
+            "outputPath": "dist/apps/my-app",
+          },
         },
         "version": {
           "executor": "@@jscutlery/semver:version",
           "options": {
-            "commitMessageFormat": "chore(${projectName}): release version ${version}"
-          }
-        }
+            "commitMessageFormat": "chore(${projectName}): release version ${version}",
+          },
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 
@@ -954,33 +951,33 @@ The following is a full example of what's added to the project configuration whe
         "test": {
           "executor": "@nx-boat-tools/common:chain-execute",
           "options": {
-            "targets": ["testUnit", "testIntegration"]
-          }
+            "targets": ["testUnit", "testIntegration"],
+          },
         },
         "testIntegration": {
           "executor": "@nx-boat-tools/dotnet:test",
           "options": {
             "srcPath": "apps/my-app/tests/MyApp.IntegrationTests/MyApp.IntegrationTests.csproj",
-            "outputPath": "dist/apps/my-app"
-          }
+            "outputPath": "dist/apps/my-app",
+          },
         },
         "testUnit": {
           "executor": "@nx-boat-tools/dotnet:test",
           "options": {
             "srcPath": "apps/my-app/tests/MyApp.UnitTests/MyApp.UnitTests.csproj",
-            "outputPath": "dist/apps/my-app"
-          }
+            "outputPath": "dist/apps/my-app",
+          },
         },
         "version": {
           "executor": "@@jscutlery/semver:version",
           "options": {
-            "commitMessageFormat": "chore(${projectName}): release version ${version}"
-          }
-        }
+            "commitMessageFormat": "chore(${projectName}): release version ${version}",
+          },
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 

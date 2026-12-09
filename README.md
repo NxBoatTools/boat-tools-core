@@ -3,12 +3,12 @@ width="100%" alt="Nx Boat Tools"></p>
 
 <div style="text-align: center;">
 
-[![Nx Version](https://img.shields.io/github/package-json/dependency-version/nx-boat-tools/nx-boat-tools/dev/@nrwl/devkit/main)]()
-[![NPM Version](https://img.shields.io/badge/dynamic/json?color=success&label=npm%20packages&query=%24.version&url=https%3A%2F%2Fraw.githubusercontent.com%2Fnx-boat-tools%2Fnx-boat-tools%2Fmain%2Fpackage.json)]()
+[![Nx Version](https://img.shields.io/github/package-json/dependency-version/nx-boat-tools/nx-boat-tools/dev/@nrwl/devkit/main)](<>)
+[![NPM Version](https://img.shields.io/badge/dynamic/json?color=success&label=npm%20packages&query=%24.version&url=https%3A%2F%2Fraw.githubusercontent.com%2Fnx-boat-tools%2Fnx-boat-tools%2Fmain%2Fpackage.json)](<>)
 [![Build](https://github.com/nx-boat-tools/nx-boat-tools/actions/workflows/build.yml/badge.svg?branch=develop&event=push)](https://github.com/nx-boat-tools/nx-boat-tools/actions/workflows/build.yml)
-[![Semantic Release](https://img.shields.io/github/issues/nx-boat-tools/nx-boat-tools)]()
+[![Semantic Release](https://img.shields.io/github/issues/nx-boat-tools/nx-boat-tools)](<>)
 [![Gitter](https://badges.gitter.im/nx-boat-tools/community.svg)](https://gitter.im/nx-boat-tools/community?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
-[![License](https://img.shields.io/github/license/nx-boat-tools/nx-boat-tools)]()
+[![License](https://img.shields.io/github/license/nx-boat-tools/nx-boat-tools)](<>)
 [![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
 
 </div>

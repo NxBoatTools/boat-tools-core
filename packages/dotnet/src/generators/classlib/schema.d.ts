@@ -1,4 +1,6 @@
-export interface ClassLibraryGeneratorSchema {
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
+
+export interface ClassLibraryGeneratorSchema extends DataOnlyRecord {
   name: string;
   tags?: string;
   directory?: string;

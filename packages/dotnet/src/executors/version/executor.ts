@@ -1,24 +1,22 @@
-import * as _ from 'underscore';
+import { existsSync } from 'fs';
 import * as path from 'path';
 import { ExecutorContext } from '@nrwl/devkit';
-import { existsSync } from 'fs';
 import { getVersionForProject } from '@nx-boat-tools/common';
-
-import { DotNetVersionExecutorSchema } from './schema';
-import { getAllProjectsFromFile } from '../../utilities/slnFileHelper';
 import { updateCsprojFile } from '../../utilities/csprojFileHelper';
+import { getAllProjectsFromFile } from '../../utilities/slnFileHelper';
+import { DotNetVersionExecutorSchema } from './schema';
 
 async function updateCsprojVersion(
   dotnetProjectPath: string,
-  version: string
+  version: string,
 ): Promise<void> {
   await updateCsprojFile(dotnetProjectPath, (doc) => {
     console.log(`\t🏷  Updating version to ${version}...`);
 
-    if (_.isArray(doc.Project.PropertyGroup)) {
+    if (Array.isArray(doc.Project.PropertyGroup)) {
       doc.Project.PropertyGroup[0].ReleaseVersion = version;
       doc.Project.PropertyGroup[0].PackageVersion = version;
-    } else {
+    } else if (doc.Project.PropertyGroup !== undefined) {
       doc.Project.PropertyGroup.ReleaseVersion = version;
       doc.Project.PropertyGroup.PackageVersion = version;
     }
@@ -27,7 +25,7 @@ async function updateCsprojVersion(
 
 export default async function (
   options: DotNetVersionExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   let { srcPath } = options;
   const { root, projectName } = context;
@@ -38,7 +36,7 @@ export default async function (
 
   if (srcPath === undefined || srcPath === '') {
     throw new Error(
-      'You must specify the location of the csproj file for the project.'
+      'You must specify the location of the csproj file for the project.',
     );
   }
 
@@ -50,7 +48,7 @@ export default async function (
 
   const projectPath = path.join(
     root,
-    context.workspace.projects[projectName].root
+    context.workspace.projects[projectName].root,
   );
 
   const version = getVersionForProject(projectPath) || '0.0.0';

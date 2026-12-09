@@ -1,12 +1,11 @@
+import { copyFileSync, existsSync, mkdirSync } from 'fs';
 import * as path from 'path';
 import { ExecutorContext } from '@nrwl/devkit';
-import { copyFileSync, existsSync, mkdirSync } from 'fs';
-
 import { DockerCopyFilesExecutorSchema } from './schema';
 
 export default async function runExecutor(
   options: DockerCopyFilesExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   let { dockerFilePath, dockerIgnorePath, distPath } = options;
   const { projectName, root } = context;
@@ -26,7 +25,7 @@ export default async function runExecutor(
   distPath = path.join(root, distPath);
   dockerFilePath = path.join(root, dockerFilePath);
 
-  if (dockerIgnorePath != undefined) {
+  if (dockerIgnorePath != null) {
     dockerIgnorePath = path.join(root, dockerIgnorePath);
   }
 
@@ -46,7 +45,7 @@ export default async function runExecutor(
 
   copyFileSync(dockerFilePath, dockerFileDistPath);
 
-  if (existsSync(dockerIgnorePath)) {
+  if (dockerIgnorePath != null && existsSync(dockerIgnorePath)) {
     console.log(`\t📄 ${dockerIgnorePath} -> ${dockerIgnoreDistPath}`);
 
     copyFileSync(dockerIgnorePath, dockerIgnoreDistPath);

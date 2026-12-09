@@ -1,4 +1,6 @@
-export interface GrpcAppGeneratorSchema {
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
+
+export interface GrpcAppGeneratorSchema extends DataOnlyRecord {
   name: string;
   tags?: string;
   directory?: string;

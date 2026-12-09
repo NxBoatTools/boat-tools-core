@@ -1,4 +1,6 @@
-export interface HelmLocalChartGeneratorSchema {
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
+
+export interface HelmLocalChartGeneratorSchema extends DataOnlyRecord {
   project: string;
   environments?: string;
   createValues: boolean;

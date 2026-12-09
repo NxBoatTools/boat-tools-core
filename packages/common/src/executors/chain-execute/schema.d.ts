@@ -1,16 +1,9 @@
-export type NamedChainExecutorStages = { [stage: string]: ChainExecutorStage };
+import type { DataOnlyRecord } from '../../models/dataOnlyRecord';
+import type { NamedChainExecutorStages } from './NamedChainExecutorStages';
+import type { RootChainExecutorStage } from './RootChainExecutorStage';
 
-export interface RootChainExecutorStage {
-  targets?: Array<string>;
-  preTargets?: Array<string>;
-  postTargets?: Array<string>;
-}
-
-export interface ChainExecutorStage extends RootChainExecutorStage {
-  explicit?: boolean;
-}
-
-export interface ChainExecutorSchema extends RootChainExecutorStage {
+export interface ChainExecutorSchema
+  extends RootChainExecutorStage, DataOnlyRecord {
   run?: Array<string>;
   stages?: NamedChainExecutorStages;
 }

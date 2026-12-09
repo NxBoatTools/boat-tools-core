@@ -3,22 +3,6 @@
   "sourceRoot": "packages/common/src",
   "projectType": "library",
   "targets": {
-    "lint": {
-      "executor": "@nrwl/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["packages/common/**/*.ts"]
-      }
-    },
-    "test": {
-      "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/packages/common"],
-      "options": {
-        "jestConfig": "packages/common/jest.config.ts",
-        "passWithNoTests": true,
-        "coverage": true,
-        "coverageReporters": ["cobertura"]
-      }
-    },
     "build": {
       "executor": "@nrwl/js:tsc",
       "outputs": ["{options.outputPath}"],
@@ -55,7 +39,7 @@
     "updateDependencies": {
       "executor": "@nrwl/workspace:run-commands",
       "options": {
-        "command": "node ./scripts/update-dependencies.js --root=$PWD --peerVersion='{args.peerVersion}' --excludedRootDeps=guid-typescript,xmlbuilder2 --projectDir=${pathPrefix}packages/common"
+        "command": "node ./scripts/update-dependencies.mts --root=$PWD --peerVersion='{args.peerVersion}' --excludedRootDeps=guid-typescript,xmlbuilder2 --projectDir=${pathPrefix}packages/common"
       }
     },
     "version": {

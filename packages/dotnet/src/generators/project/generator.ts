@@ -1,10 +1,6 @@
 import * as path from 'path';
-import { Guid } from 'guid-typescript';
+import { createTarget } from '@jscutlery/semver/src/generators/install/utils/create-target';
 import {
-  NxJsonConfiguration,
-  ProjectConfiguration,
-  ProjectType,
-  Tree,
   addDependenciesToPackageJson,
   addProjectConfiguration,
   formatFiles,
@@ -12,21 +8,24 @@ import {
   getWorkspaceLayout,
   installPackagesTask,
   names,
+  NxJsonConfiguration,
+  ProjectConfiguration,
+  ProjectType,
   readJson,
+  TargetConfiguration,
+  Tree,
   writeJson,
 } from '@nrwl/devkit';
-import { createTarget } from '@jscutlery/semver/src/generators/install/utils/create-target';
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
 import { getVersionForProject } from '@nx-boat-tools/common';
-
+import { Guid } from 'guid-typescript';
+import { appendGlobalSectionToSolution } from '../../utilities/appendGlobalSectionToSolution';
+import { appendProjectLinesToSolution } from '../../utilities/appendProjectLinesToSolution';
 import testGenerator from '../test/generator';
-import { DotnetGeneratorSchema } from './schema';
 import { DotnetTestGeneratorSchema } from '../test/schema';
-import {
-  appendGlobalSectionToSolution,
-  appendProjectLinesToSolution,
-} from '../../utilities/slnFileHelper';
+import { DotnetGeneratorSchema } from './schema';
 
-interface NormalizedSchema extends DotnetGeneratorSchema {
+interface NormalizedSchema extends DotnetGeneratorSchema, DataOnlyRecord {
   projectName: string;
   projectRoot: string;
   projectDirectory: string;
@@ -41,7 +40,7 @@ interface NormalizedSchema extends DotnetGeneratorSchema {
   projectClassName: string;
 }
 
-interface TemplateOptions extends NormalizedSchema {
+interface TemplateOptions extends NormalizedSchema, DataOnlyRecord {
   name: string;
   className: string;
   propertyName: string;
@@ -53,7 +52,7 @@ interface TemplateOptions extends NormalizedSchema {
 
 function normalizeOptions(
   tree: Tree,
-  options: DotnetGeneratorSchema
+  options: DotnetGeneratorSchema,
 ): NormalizedSchema {
   const layout = getWorkspaceLayout(tree);
 
@@ -65,7 +64,7 @@ function normalizeOptions(
   const projectName = projectDirectory.replace(new RegExp('/', 'g'), '-');
   const projectRoot = `${getProjectDirectoryPrefix(
     options.projectType,
-    layout
+    layout,
   )}/${projectDirectory}`;
   const projectSrcPath = path.join(projectRoot, 'src');
   const projectDistPath = path.join('dist', projectRoot);
@@ -108,7 +107,7 @@ function normalizeOptions(
 function getDotnetPluginVersion(): string {
   const dotnetPackageJsonPath = path.join(__dirname, '..', '..', '..');
 
-  return getVersionForProject(dotnetPackageJsonPath);
+  return getVersionForProject(dotnetPackageJsonPath) ?? '0.0.0';
 }
 
 function getNxProjectType(tree: Tree, projectType: string): ProjectType {
@@ -125,7 +124,7 @@ function getNxProjectType(tree: Tree, projectType: string): ProjectType {
 
 function getProjectDirectoryPrefix(
   projectType: string,
-  workspaceLayout: { libsDir: string; appsDir: string }
+  workspaceLayout: { libsDir: string; appsDir: string },
 ) {
   switch (projectType) {
     case 'classlib':
@@ -168,13 +167,13 @@ function addManualProjectFiles(tree: Tree, templateOptions: TemplateOptions) {
     tree,
     path.join(...pathParts),
     templateOptions.projectRoot,
-    templateOptions
+    templateOptions,
   );
 }
 
 function addGeneratedProjectFiles(
   tree: Tree,
-  templateOptions: TemplateOptions
+  templateOptions: TemplateOptions,
 ) {
   const pathParts: Array<string> = [
     __dirname,
@@ -182,7 +181,7 @@ function addGeneratedProjectFiles(
     templateOptions.projectType,
     'files',
     'generated',
-    templateOptions.frameworkVersion,
+    templateOptions.frameworkVersion ?? 'LTS',
     'csproj',
   ];
 
@@ -194,7 +193,7 @@ function addGeneratedProjectFiles(
     tree,
     path.join(...pathParts),
     templateOptions.projectSrcPath,
-    templateOptions
+    templateOptions,
   );
 }
 
@@ -205,7 +204,7 @@ function addSolutionFiles(tree: Tree, templateOptions: TemplateOptions) {
     templateOptions.projectType,
     'files',
     'generated',
-    templateOptions.frameworkVersion,
+    templateOptions.frameworkVersion ?? 'LTS',
     `sln`,
   ];
 
@@ -213,22 +212,22 @@ function addSolutionFiles(tree: Tree, templateOptions: TemplateOptions) {
     tree,
     path.join(...pathParts),
     templateOptions.projectRoot,
-    templateOptions
+    templateOptions,
   );
 }
 
 function moveSolutionFileIfNeeded(
   tree: Tree,
-  templateOptions: TemplateOptions
+  templateOptions: TemplateOptions,
 ) {
-  if (templateOptions.ownSolution == true) {
+  if (templateOptions.ownSolution === true) {
     return;
   }
 
   const rootSlnPath = path.join('.', `${templateOptions.pkgName}.sln`);
   const projectSlnPath = path.join(
     templateOptions.projectRoot,
-    `${templateOptions.className}.sln`
+    `${templateOptions.className}.sln`,
   );
 
   const projectSlnBuffer = tree.read(projectSlnPath);
@@ -237,7 +236,7 @@ function moveSolutionFileIfNeeded(
 
   projectSlnContent = projectSlnContent.replace(
     `${templateOptions.className}${path.sep}${templateOptions.className}.csproj`,
-    `${templateOptions.className}.csproj`
+    `${templateOptions.className}.csproj`,
   );
 
   tree.delete(projectSlnPath);
@@ -265,13 +264,13 @@ function addProjectDependencies(tree: Tree, templateOptions: TemplateOptions) {
     {
       '@jscutlery/semver': 'latest',
     },
-    path.join(templateOptions.projectRoot, 'package.json')
+    path.join(templateOptions.projectRoot, 'package.json'),
   );
 }
 
 async function addTestProject(
   tree: Tree,
-  options: NormalizedSchema
+  options: NormalizedSchema,
 ): Promise<void> {
   if (options.testProjectType === 'none') {
     return;
@@ -279,7 +278,8 @@ async function addTestProject(
 
   await testGenerator(tree, {
     project: options.name,
-    testType: options.testProjectType,
+    // Nx fills an unset testProjectType from schema.json before this runs; a direct call passes it on as given.
+    testType: options.testProjectType as DotnetTestGeneratorSchema['testType'],
     frameworkVersion: options.frameworkVersion,
   });
 }
@@ -295,16 +295,16 @@ export default async function (tree: Tree, options: DotnetGeneratorSchema) {
     srcPath: !normalizedOptions.ownSolution
       ? path.join(
           normalizedOptions.projectSrcPath,
-          `${normalizedOptions.projectClassName}.csproj`
+          `${normalizedOptions.projectClassName}.csproj`,
         )
       : path.join(
           normalizedOptions.projectRoot,
-          `${normalizedOptions.projectClassName}.sln`
+          `${normalizedOptions.projectClassName}.sln`,
         ),
     outputPath: normalizedOptions.projectDistPath,
     configuration: 'Debug',
   };
-  const runTarget =
+  const runTarget: Record<string, TargetConfiguration> =
     normalizedOptions.projectType === 'classlib'
       ? {}
       : {
@@ -363,7 +363,7 @@ export default async function (tree: Tree, options: DotnetGeneratorSchema) {
     tree,
     normalizedOptions.projectName,
     projectConfig,
-    normalizedOptions.standaloneConfig
+    normalizedOptions.standaloneConfig,
   );
   updateNxJson(tree);
   addFiles(tree, normalizedOptions);
@@ -371,7 +371,7 @@ export default async function (tree: Tree, options: DotnetGeneratorSchema) {
   installPackagesTask(
     tree,
     false,
-    path.join(normalizedOptions.rootDir, normalizedOptions.projectRoot)
+    path.join(normalizedOptions.rootDir, normalizedOptions.projectRoot),
   );
   await addTestProject(tree, normalizedOptions);
 }

@@ -1,4 +1,6 @@
-export interface CleanDotnetExecutorSchema {
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
+
+export interface CleanDotnetExecutorSchema extends DataOnlyRecord {
   additionalArgs?: string;
   srcPath: string;
   outputPath: string;

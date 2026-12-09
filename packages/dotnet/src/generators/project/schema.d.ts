@@ -1,4 +1,6 @@
-export interface DotnetGeneratorSchema {
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
+
+export interface DotnetGeneratorSchema extends DataOnlyRecord {
   name: string;
   tags?: string;
   directory?: string;

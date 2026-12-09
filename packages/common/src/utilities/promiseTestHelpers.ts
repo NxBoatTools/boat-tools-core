@@ -1,6 +1,6 @@
 export function defuse<T>(
   promise: Promise<T>,
-  outputError = false
+  outputError = false,
 ): Promise<T> {
   promise.catch((err) => {
     if (outputError) {

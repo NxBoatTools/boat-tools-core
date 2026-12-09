@@ -1,16 +1,16 @@
-import * as path from 'path';
 import { existsSync, readFileSync } from 'fs';
+import * as path from 'path';
 
 export function getVersionForProject(
   projectPath: string,
-  throwOnPackageJsonNotFound = true
+  throwOnPackageJsonNotFound = true,
 ): string | undefined {
   const packageJsonPath = path.join(projectPath, 'package.json');
 
   if (!existsSync(packageJsonPath)) {
     if (throwOnPackageJsonNotFound) {
       throw new Error(
-        `Unable to detect version. No package.json found at '${packageJsonPath}'!`
+        `Unable to detect version. No package.json found at '${packageJsonPath}'!`,
       );
     } else {
       return undefined;

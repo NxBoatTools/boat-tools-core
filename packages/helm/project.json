@@ -3,22 +3,6 @@
   "sourceRoot": "packages/helm/src",
   "projectType": "library",
   "targets": {
-    "lint": {
-      "executor": "@nrwl/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["packages/helm/**/*.ts"]
-      }
-    },
-    "test": {
-      "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/packages/helm"],
-      "options": {
-        "jestConfig": "packages/helm/jest.config.ts",
-        "passWithNoTests": true,
-        "coverage": true,
-        "coverageReporters": ["cobertura"]
-      }
-    },
     "build": {
       "executor": "@nrwl/js:tsc",
       "outputs": ["{options.outputPath}"],
@@ -61,7 +45,7 @@
     "updateDependencies": {
       "executor": "@nrwl/workspace:run-commands",
       "options": {
-        "command": "node ./scripts/update-dependencies.js --root=$PWD --peerVersion='{args.peerVersion}' --excludedRootDeps=guid-typescript,xmlbuilder2 --projectDir=${pathPrefix}packages/helm"
+        "command": "node ./scripts/update-dependencies.mts --root=$PWD --peerVersion='{args.peerVersion}' --excludedRootDeps=guid-typescript,xmlbuilder2 --projectDir=${pathPrefix}packages/helm"
       }
     },
     "version": {

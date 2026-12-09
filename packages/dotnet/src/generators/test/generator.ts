@@ -1,24 +1,21 @@
-import * as _ from 'underscore';
 import * as path from 'path';
-import { Guid } from 'guid-typescript';
 import {
-  ProjectConfiguration,
-  Tree,
   formatFiles,
   generateFiles,
   names,
+  ProjectConfiguration,
   readProjectConfiguration,
+  Tree,
   updateProjectConfiguration,
 } from '@nrwl/devkit';
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
 import { appendToChainTargets } from '@nx-boat-tools/common';
-
+import { Guid } from 'guid-typescript';
+import { appendGlobalSectionToSolution } from '../../utilities/appendGlobalSectionToSolution';
+import { appendProjectLinesToSolution } from '../../utilities/appendProjectLinesToSolution';
 import { DotnetTestGeneratorSchema } from './schema';
-import {
-  appendGlobalSectionToSolution,
-  appendProjectLinesToSolution,
-} from '../../utilities/slnFileHelper';
 
-interface NormalizedSchema extends DotnetTestGeneratorSchema {
+interface NormalizedSchema extends DotnetTestGeneratorSchema, DataOnlyRecord {
   pathSep: string;
   className: string;
   projectConfig: ProjectConfiguration;
@@ -32,7 +29,7 @@ interface NormalizedSchema extends DotnetTestGeneratorSchema {
 
 function normalizeOptions(
   tree: Tree,
-  options: DotnetTestGeneratorSchema
+  options: DotnetTestGeneratorSchema,
 ): NormalizedSchema {
   let { testPrefix } = options;
   const { project } = options;
@@ -45,7 +42,7 @@ function normalizeOptions(
   const testSuffix = testPrefix === '' ? 'Src' : testPrefix;
   const testTarget = `test${testSuffix}`;
 
-  if (projectConfig.targets[testTarget]) {
+  if (projectConfig.targets?.[testTarget]) {
     throw new Error(`${project} already has a ${testTarget} target.`);
   }
 
@@ -87,12 +84,12 @@ function normalizeOptions(
 function getSlnPath(
   tree: Tree,
   projectName: string,
-  projectConfig: ProjectConfiguration
+  projectConfig: ProjectConfiguration,
 ): string {
   const projectClassName = names(projectName).className;
   const projectSlnPath = path.join(
     projectConfig.root,
-    `${projectClassName}.sln`
+    `${projectClassName}.sln`,
   );
 
   if (tree.exists(projectSlnPath)) {
@@ -110,7 +107,7 @@ function getSlnPath(
   }
 
   throw new Error(
-    `Unable to find the solution file for project '${projectName}'`
+    `Unable to find the solution file for project '${projectName}'`,
   );
 }
 
@@ -122,7 +119,7 @@ function addProjectFiles(tree: Tree, options: NormalizedSchema) {
     'files',
     'generated',
     options.testType,
-    options.frameworkVersion,
+    options.frameworkVersion ?? 'LTS',
     'csproj',
   ];
 
@@ -130,7 +127,7 @@ function addProjectFiles(tree: Tree, options: NormalizedSchema) {
     tree,
     path.resolve(path.join(...pathParts)),
     options.projectTestDir,
-    options
+    options,
   );
 }
 
@@ -142,7 +139,7 @@ function addTempSolutionFiles(tree: Tree, options: NormalizedSchema) {
     'files',
     'generated',
     options.testType,
-    options.frameworkVersion,
+    options.frameworkVersion ?? 'LTS',
     `sln`,
   ];
 
@@ -150,7 +147,7 @@ function addTempSolutionFiles(tree: Tree, options: NormalizedSchema) {
     tree,
     path.join(...pathParts),
     path.join('tmp', options.className),
-    options
+    options,
   );
 }
 
@@ -183,7 +180,7 @@ export default async function (tree: Tree, options: DotnetTestGeneratorSchema) {
 
   const { testTarget } = normalizedOptions;
 
-  const targets = normalizedOptions.projectConfig.targets;
+  const targets = normalizedOptions.projectConfig.targets ?? {};
   const updatedTargets = {
     ...appendToChainTargets(targets, {
       test: {
@@ -196,7 +193,7 @@ export default async function (tree: Tree, options: DotnetTestGeneratorSchema) {
         srcPath: path.join(
           normalizedOptions.projectTestDir,
           normalizedOptions.className,
-          `${normalizedOptions.className}.csproj`
+          `${normalizedOptions.className}.csproj`,
         ),
         outputPath: normalizedOptions.projectDistPath,
         configuration: 'Debug',
@@ -209,13 +206,12 @@ export default async function (tree: Tree, options: DotnetTestGeneratorSchema) {
     },
   };
 
-  const sortetTargetKeys = _.keys(updatedTargets).sort();
+  const sortetTargetKeys = Object.keys(updatedTargets).sort();
 
   updateProjectConfiguration(tree, options.project, {
     ...normalizedOptions.projectConfig,
-    targets: _.object(
-      sortetTargetKeys,
-      sortetTargetKeys.map((key) => updatedTargets[key])
+    targets: Object.fromEntries(
+      sortetTargetKeys.map((key) => [key, updatedTargets[key]]),
     ),
   });
   addProjectFiles(tree, normalizedOptions);

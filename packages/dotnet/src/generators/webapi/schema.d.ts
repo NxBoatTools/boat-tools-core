@@ -1,4 +1,6 @@
-export interface WebApiGeneratorSchema {
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
+
+export interface WebApiGeneratorSchema extends DataOnlyRecord {
   name: string;
   tags?: string;
   directory?: string;

@@ -1,4 +1,6 @@
-export interface DockerGeneratorSchema {
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
+
+export interface DockerGeneratorSchema extends DataOnlyRecord {
   project: string;
   dockerRepoOrUser: string;
   minikube?: boolean;

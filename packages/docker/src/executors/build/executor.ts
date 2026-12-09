@@ -1,15 +1,14 @@
-import * as path from 'path';
-import { ExecutorContext } from '@nrwl/devkit';
 import { SpawnSyncOptions } from 'child_process';
 import { existsSync } from 'fs';
+import * as path from 'path';
+import { ExecutorContext } from '@nrwl/devkit';
 import { getVersionForProject, spawnAsync } from '@nx-boat-tools/common';
-
 import { BuildExecutorSchema } from './schema';
 
-export async function dockerBuildExecutor(
+async function dockerBuildExecutor(
   options: BuildExecutorSchema,
   context: ExecutorContext,
-  spawnArgs?: SpawnSyncOptions
+  spawnArgs?: SpawnSyncOptions,
 ) {
   let { buildPath, dockerFilePath } = options;
   const { projectName, root } = context;
@@ -25,7 +24,7 @@ export async function dockerBuildExecutor(
   buildPath = path.join(root, buildPath);
 
   dockerFilePath =
-    dockerFilePath == undefined
+    dockerFilePath == null
       ? path.join(buildPath, 'dockerfile')
       : path.join(root, dockerFilePath);
 
@@ -35,7 +34,7 @@ export async function dockerBuildExecutor(
 
   if (!existsSync(dockerFilePath)) {
     throw new Error(
-      'A dockerfile could not be found in the specified build directory.'
+      'A dockerfile could not be found in the specified build directory.',
     );
   }
 
@@ -44,26 +43,26 @@ export async function dockerBuildExecutor(
     await spawnAsync(
       `docker build -t ${projectName}:latest -f ${dockerFilePath} ${buildPath}`,
       [],
-      spawnArgs
-    )
+      spawnArgs,
+    ),
   );
 
   const projectPath: string = path.join(
     root,
-    context.workspace.projects[projectName].root
+    context.workspace.projects[projectName].root,
   );
   const version = getVersionForProject(projectPath, false);
 
   if (version !== undefined) {
     console.log(
-      `\n🏷 Tagging image with version '${projectName}:${version}'...\n`
+      `\n🏷 Tagging image with version '${projectName}:${version}'...\n`,
     );
     console.log(
       await spawnAsync(
         `docker tag ${projectName}:latest ${projectName}:${version}`,
         [],
-        spawnArgs
-      )
+        spawnArgs,
+      ),
     );
   }
 

@@ -1,15 +1,12 @@
+import { existsSync } from 'fs';
 import * as path from 'path';
 import { ExecutorContext } from '@nrwl/devkit';
-import { existsSync } from 'fs';
 import { spawnAsync } from '@nx-boat-tools/common';
-
 import { HelmInstallLocalChartExecutorSchema } from './schema';
-
-import _ = require('underscore');
 
 export default async function runExecutor(
   options: HelmInstallLocalChartExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   let { projectHelmPath, valuesFilePaths } = options;
   const { dryRun } = options;
@@ -24,17 +21,15 @@ export default async function runExecutor(
   }
 
   valuesFilePaths =
-    valuesFilePaths != undefined
-      ? _.map(valuesFilePaths, (valuesFilePath) =>
-          path.join(root, valuesFilePath)
-        )
+    valuesFilePaths != null
+      ? valuesFilePaths.map((valuesFilePath) => path.join(root, valuesFilePath))
       : [];
 
   projectHelmPath = path.join(root, projectHelmPath);
 
   if (!existsSync(projectHelmPath)) {
     throw new Error(
-      `Unable to locate helm path for project, '${projectHelmPath}'`
+      `Unable to locate helm path for project, '${projectHelmPath}'`,
     );
   }
 
@@ -42,19 +37,19 @@ export default async function runExecutor(
 
   const args = ['-i'];
 
-  _.each(valuesFilePaths, (valuesFilePath) => {
+  valuesFilePaths.forEach((valuesFilePath) => {
     args.push(`-f ${valuesFilePath}`);
   });
 
-  if (dryRun == true) {
+  if (dryRun === true) {
     args.push('--dry-run');
   }
 
   console.log('');
   console.log(
     await spawnAsync(
-      `helm upgrade ${projectName} ${projectHelmPath}/chart ${args.join(' ')}`
-    )
+      `helm upgrade ${projectName} ${projectHelmPath}/chart ${args.join(' ')}`,
+    ),
   );
   console.log(`🎉 Helm install complete!`);
 

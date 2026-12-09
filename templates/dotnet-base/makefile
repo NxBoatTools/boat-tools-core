@@ -1,4 +1,4 @@
-LatestFrameworkVersion = "7.0"
+LatestFrameworkVersion = "10.0"
 LTSFrameworkVersion = "6.0"
 
 default: 
@@ -10,7 +10,8 @@ default:
 version:
 	rm -rf $(out-dir)
 	# mkdir -p ${out-dir}/sln
-	dotnet new sln -n __className__ -o $(out-dir)/sln --force
+	# An SDK from .NET 9.0.200 on writes .slnx unless asked; an older one has no --format, and writes .sln.
+	dotnet new sln -n __className__ -o $(out-dir)/sln --force $$(dotnet new sln --help | grep -q -- '--format' && echo '--format sln')
 	dotnet new $(template) -n __className__ -o $(out-dir)/csproj/__className__ --force
 	dotnet sln $(out-dir)/sln/__className__.sln add $(out-dir)/csproj/__className__/__className__.csproj
 	rm -rf $(out-dir)/csproj/__className__/obj

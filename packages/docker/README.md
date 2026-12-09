@@ -68,12 +68,12 @@ The following workspace configuration illustrates a possible docker `build` targ
           "executor": "@nx-boat-tools/docker:build",
           "options": {
             "dockerFilePath": "apps/example/dockerfile",
-            "buildPath": "apps/example"
-          }
-        }
-      }
-    }
-  }
+            "buildPath": "apps/example",
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -117,12 +117,12 @@ The following workspace configuration illustrates a possible docker `copyFiles` 
           "options": {
             "dockerFilePath": "apps/example/dockerfile",
             "dockerIgnorePath": "apps/example/.dockerignore",
-            "distPath": "dist/apps/example"
-          }
-        }
-      }
-    }
-  }
+            "distPath": "dist/apps/example",
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -172,12 +172,12 @@ The following workspace configuration illustrates a possible docker `publish` ta
           "executor": "@nx-boat-tools/docker:publish",
           "options": {
             "buildPath": "apps/example",
-            "dockerRepoOrUser": "registry-host:5000/myadmin"
-          }
-        }
-      }
-    }
-  }
+            "dockerRepoOrUser": "registry-host:5000/myadmin",
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -225,26 +225,26 @@ The following workspace configuration illustrates a possible docker `run` target
           "options": {
             "outputPath": "dist/apps/example",
             "ports": {
-              "80": 5000
+              "80": 5000,
             },
             "mounts": {
-              "/tmp/example/config": "/example/config"
+              "/tmp/example/config": "/example/config",
             },
             "vars": {
-              "ASPNETCORE_ENVIRONMENT": "develop"
-            }
+              "ASPNETCORE_ENVIRONMENT": "develop",
+            },
           },
           "configurations": {
             "prod": {
               "vars": {
-                "ASPNETCORE_ENVIRONMENT": "production"
-              }
-            }
-          }
-        }
-      }
-    }
-  }
+                "ASPNETCORE_ENVIRONMENT": "production",
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -310,12 +310,12 @@ The following workspace configuration illustrates a possible docker `minikubeBui
           "executor": "@nx-boat-tools/docker:minikubeBuild",
           "options": {
             "dockerFilePath": "apps/example/dockerfile",
-            "buildPath": "apps/example"
-          }
-        }
-      }
-    }
-  }
+            "buildPath": "apps/example",
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -392,13 +392,13 @@ The following is a full example of what's added to the `workspace.json` for a pr
       "sourceRoot": "apps/my-app/src",
       "targets": {
         "build": {
-          "executor": "@nrwl/node:package"
+          "executor": "@nrwl/node:package",
           //...
-        }
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 

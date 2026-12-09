@@ -1,11 +1,10 @@
 import { ExecutorContext } from '@nrwl/devkit';
 import { spawnDetached } from '@nx-boat-tools/common';
-
 import { HelmUninstallRepoChartExecutorSchema } from './schema';
 
 export default async function runExecutor(
   options: HelmUninstallRepoChartExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   const { resourceName, hostPort, containerPort } = options;
   const { projectName } = context;
@@ -29,8 +28,8 @@ export default async function runExecutor(
   console.log('');
   console.log(
     await spawnDetached(
-      `kubectl port-forward ${resourceName} ${hostPort}:${containerPort}`
-    )
+      `kubectl port-forward ${resourceName} ${hostPort}:${containerPort}`,
+    ),
   );
   console.log(`🎉 Helm port-forward complete!`);
 

@@ -177,9 +177,10 @@ This project utilizes `make` to orchestrate some of the build process, in partic
 The `build` target represents the main build for Nx Boat Tools, utilizing Nx to only build what has changed when comparing the current commit to the base_ref.
 
 Arguments:
-| name | type | default | description |
-| ----------------- | ------- | ------- | --------------------------------------------------------------------------------- |
-| `base_ref` | string | 'main' | Maps to the `base` param on `nx affected:*` commands |
+
+| name       | type   | default | description                                          |
+| ---------- | ------ | ------- | ---------------------------------------------------- |
+| `base_ref` | string | 'main'  | Maps to the `base` param on `nx affected:*` commands |
 
 Build Steps:
 
@@ -192,11 +193,12 @@ Build Steps:
 The `format` target formats and lints what has changed when comparing the current commit to the base_ref.
 
 Arguments:
-| name | type | default | description |
-| ----------------- | ------- | ------- | --------------------------------------------------------------------------------- |
-| `base_ref` | string | 'main' | Maps to the `base` param on `nx:format*` and `nx affected:*` commands |
-| `commit` | boolean | false | Whether or not to commit the changes |
-| `commit-branch` | string | 'develop' | The branch to push to when committing format changes |
+
+| name            | type    | default   | description                                                           |
+| --------------- | ------- | --------- | --------------------------------------------------------------------- |
+| `base_ref`      | string  | 'main'    | Maps to the `base` param on `nx:format*` and `nx affected:*` commands |
+| `commit`        | boolean | false     | Whether or not to commit the changes                                  |
+| `commit-branch` | string  | 'develop' | The branch to push to when committing format changes                  |
 
 Steps:
 
@@ -223,11 +225,12 @@ Steps:
 The `version` target updates the `package.json` version for the workspace and all plugins.
 
 Arguments:
-| name | type | default | description |
-| ----------------- | ------- | ------- | --------------------------------------------------------------------------------- |
-| `tag` | boolean | false | Whether or not to make a git tag for the version |
-| `commit` | boolean | false | Whether or not to commit the changes |
-| `commit-branch` | string | 'develop' | The branch to push to when committing version changes |
+
+| name            | type    | default   | description                                           |
+| --------------- | ------- | --------- | ----------------------------------------------------- |
+| `tag`           | boolean | false     | Whether or not to make a git tag for the version      |
+| `commit`        | boolean | false     | Whether or not to commit the changes                  |
+| `commit-branch` | string  | 'develop' | The branch to push to when committing version changes |
 
 Steps:
 

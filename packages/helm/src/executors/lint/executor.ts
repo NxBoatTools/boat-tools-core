@@ -1,13 +1,12 @@
+import { existsSync } from 'fs';
 import * as path from 'path';
 import { ExecutorContext } from '@nrwl/devkit';
-import { existsSync } from 'fs';
 import { spawnAsync } from '@nx-boat-tools/common';
-
 import { HelmLintExecutorSchema } from './schema';
 
 export default async function runExecutor(
   options: HelmLintExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   let { projectHelmPath } = options;
   const { projectName, root } = context;
@@ -24,7 +23,7 @@ export default async function runExecutor(
 
   if (!existsSync(projectHelmPath)) {
     throw new Error(
-      `Unable to locate helm path for project, '${projectHelmPath}'`
+      `Unable to locate helm path for project, '${projectHelmPath}'`,
     );
   }
 

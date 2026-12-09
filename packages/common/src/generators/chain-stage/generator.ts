@@ -1,16 +1,16 @@
-import * as _ from 'underscore';
 import {
   ProjectConfiguration,
-  Tree,
   readProjectConfiguration,
+  Tree,
   updateProjectConfiguration,
 } from '@nrwl/devkit';
-
-import { ChainExecutorStage } from '../../executors/chain-execute/schema';
-import { CommonChainStageGeneratorSchema } from './schema';
+import { ChainExecutorStage } from '../../executors/chain-execute/ChainExecutorStage';
+import type { DataOnlyRecord } from '../../models/dataOnlyRecord';
 import { appendToChainTargets } from '../../utilities/chainTargetHelpers';
+import { CommonChainStageGeneratorSchema } from './schema';
 
-interface NormalizedSchema extends CommonChainStageGeneratorSchema {
+interface NormalizedSchema
+  extends CommonChainStageGeneratorSchema, DataOnlyRecord {
   projectConfig: ProjectConfiguration;
   targetsList: string[];
   preTargetsList: string[];
@@ -19,7 +19,7 @@ interface NormalizedSchema extends CommonChainStageGeneratorSchema {
 
 function normalizeOptions(
   tree: Tree,
-  options: CommonChainStageGeneratorSchema
+  options: CommonChainStageGeneratorSchema,
 ): NormalizedSchema {
   const { project, targets, preTargets, postTargets } = options;
   const projectConfig = readProjectConfiguration(tree, project);
@@ -39,7 +39,7 @@ function normalizeOptions(
 
 export default async function (
   tree: Tree,
-  options: CommonChainStageGeneratorSchema
+  options: CommonChainStageGeneratorSchema,
 ) {
   const normalizedOptions = normalizeOptions(tree, options);
 
@@ -47,7 +47,7 @@ export default async function (
     normalizedOptions;
 
   const targets = {
-    ...appendToChainTargets(normalizedOptions.projectConfig.targets, {
+    ...appendToChainTargets(normalizedOptions.projectConfig.targets ?? {}, {
       [chainTarget]: {
         stagesToAdd: {
           [name]: {
@@ -60,13 +60,12 @@ export default async function (
     }),
   };
 
-  const sortetTargetKeys = _.keys(targets).sort();
+  const sortetTargetKeys = Object.keys(targets).sort();
 
   updateProjectConfiguration(tree, options.project, {
     ...normalizedOptions.projectConfig,
-    targets: _.object(
-      sortetTargetKeys,
-      sortetTargetKeys.map((key) => targets[key])
+    targets: Object.fromEntries(
+      sortetTargetKeys.map((key) => [key, targets[key]]),
     ),
   });
 }

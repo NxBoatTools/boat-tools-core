@@ -2,13 +2,9 @@
   "version": 2,
   "projects": {
     "common": "packages/common",
-    "common-e2e": "e2e/common-e2e",
     "docker": "packages/docker",
-    "docker-e2e": "e2e/docker-e2e",
     "dotnet": "packages/dotnet",
-    "dotnet-e2e": "e2e/dotnet-e2e",
-    "helm": "packages/helm",
-    "helm-e2e": "e2e/helm-e2e"
+    "helm": "packages/helm"
   },
   "$schema": "./node_modules/nx/schemas/workspace-schema.json"
 }

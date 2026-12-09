@@ -1,20 +1,11 @@
-import * as _ from 'underscore';
 import { TargetConfiguration } from '@nrwl/devkit';
-
-import { NamedChainExecutorStages } from '../executors/chain-execute/schema';
-
-export interface AppendToBuildTargetAdditions {
-  preTargetsToAdd?: Array<string>;
-  targetsToAdd?: Array<string>;
-  postTargetsToAdd?: Array<string>;
-  stagesToAdd?: NamedChainExecutorStages;
-}
+import { AppendToBuildTargetAdditions } from './AppendToBuildTargetAdditions';
 
 export function appendToChainTargets(
   projectTargets: { [targetName: string]: TargetConfiguration },
-  additions: { [targetName: string]: AppendToBuildTargetAdditions }
+  additions: { [targetName: string]: AppendToBuildTargetAdditions },
 ): { [targetName: string]: TargetConfiguration } {
-  _.each(_.pairs(additions), (addition) => {
+  Object.entries(additions).forEach((addition) => {
     const target = addition[0];
     const targetSrc = `${target}Src`;
 
@@ -40,7 +31,7 @@ export function appendToChainTargets(
       };
     }
 
-    if (_.some(preTargetsToAdd)) {
+    if (preTargetsToAdd?.some(Boolean)) {
       projectTargets[target].options.preTargets =
         projectTargets[target].options.preTargets || [];
 
@@ -48,7 +39,7 @@ export function appendToChainTargets(
         projectTargets[target].options.preTargets.concat(preTargetsToAdd);
     }
 
-    if (_.some(targetsToAdd)) {
+    if (targetsToAdd?.some(Boolean)) {
       projectTargets[target].options.targets =
         projectTargets[target].options.targets || [];
 
@@ -56,7 +47,7 @@ export function appendToChainTargets(
         projectTargets[target].options.targets.concat(targetsToAdd);
     }
 
-    if (_.some(postTargetsToAdd)) {
+    if (postTargetsToAdd?.some(Boolean)) {
       projectTargets[target].options.postTargets =
         projectTargets[target].options.postTargets || [];
 
@@ -64,27 +55,27 @@ export function appendToChainTargets(
         projectTargets[target].options.postTargets.concat(postTargetsToAdd);
     }
 
-    if (stagesToAdd !== undefined && _.keys(stagesToAdd)?.length > 0) {
+    if (stagesToAdd !== undefined && Object.keys(stagesToAdd)?.length > 0) {
       projectTargets[target].options.stages =
         projectTargets[target].options.stages || {};
 
-      _.each(_.keys(stagesToAdd), (stage) => {
+      Object.keys(stagesToAdd).forEach((stage) => {
         const stageToAdd = stagesToAdd[stage];
 
         projectTargets[target].options.stages[stage] =
           projectTargets[target].options.stages[stage] || {};
 
-        if (_.some(stageToAdd.preTargets)) {
+        if (stageToAdd.preTargets?.some(Boolean)) {
           projectTargets[target].options.stages[stage].preTargets =
             projectTargets[target].options.stages[stage].preTargets || [];
 
           projectTargets[target].options.stages[stage].preTargets =
             projectTargets[target].options.stages[stage].preTargets.concat(
-              stageToAdd.preTargets
+              stageToAdd.preTargets,
             );
         }
 
-        if (_.some(stageToAdd.targets)) {
+        if (stageToAdd.targets?.some(Boolean)) {
           projectTargets[target].options.stages[stage].targets =
             projectTargets[target].options.stages[stage].targets || [];
 
@@ -93,13 +84,13 @@ export function appendToChainTargets(
           ].options.stages[stage].targets.concat(stageToAdd.targets);
         }
 
-        if (_.some(stageToAdd.postTargets)) {
+        if (stageToAdd.postTargets?.some(Boolean)) {
           projectTargets[target].options.stages[stage].postTargets =
             projectTargets[target].options.stages[stage].postTargets || [];
 
           projectTargets[target].options.stages[stage].postTargets =
             projectTargets[target].options.stages[stage].postTargets.concat(
-              stageToAdd.postTargets
+              stageToAdd.postTargets,
             );
         }
       });

@@ -1,22 +1,22 @@
-import * as _ from 'underscore';
 import * as path from 'path';
 import {
-  ChainExecutorStage,
-  appendToChainTargets,
-} from '@nx-boat-tools/common';
-import {
-  ProjectConfiguration,
-  Tree,
   formatFiles,
   generateFiles,
   names,
+  ProjectConfiguration,
   readProjectConfiguration,
+  TargetConfiguration,
+  Tree,
   updateProjectConfiguration,
 } from '@nrwl/devkit';
-
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
+import {
+  appendToChainTargets,
+  ChainExecutorStage,
+} from '@nx-boat-tools/common';
 import { DockerGeneratorSchema } from './schema';
 
-interface NormalizedSchema extends DockerGeneratorSchema {
+interface NormalizedSchema extends DockerGeneratorSchema, DataOnlyRecord {
   projectConfig: ProjectConfiguration;
   dockerFilePath: string;
   dockerIgnorePath: string;
@@ -28,16 +28,16 @@ interface NormalizedSchema extends DockerGeneratorSchema {
 
 function normalizeOptions(
   tree: Tree,
-  options: DockerGeneratorSchema
+  options: DockerGeneratorSchema,
 ): NormalizedSchema {
   const projectConfig = readProjectConfiguration(tree, options.project);
   const dockerFilePath = path.join(projectConfig.root, 'dockerfile');
   const dockerIgnorePath = path.join(projectConfig.root, '.dockerignore');
   const projectDistPath = path.join('dist', projectConfig.root);
 
-  if (projectConfig.targets.buildDockerImage) {
+  if (projectConfig.targets?.buildDockerImage) {
     throw new Error(
-      `${options.project} already has a buildDockerImage target.`
+      `${options.project} already has a buildDockerImage target.`,
     );
   }
 
@@ -45,20 +45,18 @@ function normalizeOptions(
   options.runVolumeMounts ??= `${projectDistPath}:/usr/share/nginx/html`;
   options.runPortMappings ??= '8080:80';
 
-  const runPortsMap: { [hostPort: number]: number } = _.object(
-    _.map(options.runPortMappings.split(','), (mapping) =>
-      _.map(mapping.split(':'), (port) => +port)
-    )
+  const runPortsMap: { [hostPort: number]: number } = Object.fromEntries(
+    options.runPortMappings
+      .split(',')
+      .map((mapping) => mapping.split(':').map((port) => +port)),
   );
-  const runVolumesMap: { [targetName: string]: string } = _.object(
-    _.map(options.runVolumeMounts.split(','), (mapping) => mapping.split(':'))
+  const runVolumesMap: { [targetName: string]: string } = Object.fromEntries(
+    options.runVolumeMounts.split(',').map((mapping) => mapping.split(':')),
   );
   const runVarables: { [targetName: string]: string } =
     options.runVariables !== undefined
-      ? _.object(
-          _.map(options.runVariables.split(','), (mapping) =>
-            mapping.split(':')
-          )
+      ? Object.fromEntries(
+          options.runVariables.split(',').map((mapping) => mapping.split(':')),
         )
       : undefined;
 
@@ -85,7 +83,7 @@ function addFiles(tree: Tree, options: NormalizedSchema) {
     tree,
     path.join(__dirname, 'files'),
     options.projectConfig.root,
-    templateOptions
+    templateOptions,
   );
 }
 
@@ -97,14 +95,14 @@ export default async function (tree: Tree, options: DockerGeneratorSchema) {
   const buildMinikubeImage = 'buildMinikubeImage';
   const publishDockerImage = 'publishDockerImage';
 
-  const buildStagesToAdd = {
+  const buildStagesToAdd: Record<string, ChainExecutorStage> = {
     dockerImage: {
       targets: [copyDockerFiles, buildDockerImage],
     } as ChainExecutorStage,
   };
 
-  const minikubeTargets = {};
-  const runOptions = {};
+  const minikubeTargets: Record<string, TargetConfiguration> = {};
+  const runOptions: Record<string, unknown> = {};
 
   if (normalizedOptions.runPortsMap !== undefined) {
     runOptions['ports'] = normalizedOptions.runPortsMap;
@@ -116,7 +114,7 @@ export default async function (tree: Tree, options: DockerGeneratorSchema) {
     runOptions['vars'] = normalizedOptions.runVarables;
   }
 
-  if (options.minikube == true) {
+  if (options.minikube === true) {
     buildStagesToAdd['minikubeImage'] = {
       explicit: true,
       targets: [copyDockerFiles, buildMinikubeImage],
@@ -132,7 +130,7 @@ export default async function (tree: Tree, options: DockerGeneratorSchema) {
   }
 
   const targets = {
-    ...appendToChainTargets(normalizedOptions.projectConfig.targets, {
+    ...appendToChainTargets(normalizedOptions.projectConfig.targets ?? {}, {
       build: {
         stagesToAdd: buildStagesToAdd,
       },
@@ -176,13 +174,15 @@ export default async function (tree: Tree, options: DockerGeneratorSchema) {
     ...minikubeTargets,
   };
 
-  const sortetTargetKeys = _.keys(targets).sort();
+  const sortetTargetKeys = Object.keys(targets).sort();
 
   updateProjectConfiguration(tree, options.project, {
     ...normalizedOptions.projectConfig,
-    targets: _.object(
-      sortetTargetKeys,
-      sortetTargetKeys.map((key) => targets[key])
+    targets: Object.fromEntries(
+      sortetTargetKeys.map((key) => [
+        key,
+        (targets as Record<string, TargetConfiguration>)[key],
+      ]),
     ),
   });
   addFiles(tree, normalizedOptions);

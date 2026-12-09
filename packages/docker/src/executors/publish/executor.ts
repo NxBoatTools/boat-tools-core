@@ -1,12 +1,11 @@
 import * as path from 'path';
 import { ExecutorContext } from '@nrwl/devkit';
 import { getVersionForProject, spawnAsync } from '@nx-boat-tools/common';
-
 import { PublishExecutorSchema } from './schema';
 
 export default async function runExecutor(
   options: PublishExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   const { buildPath } = options;
   const { dockerRepoOrUser } = options;
@@ -21,15 +20,15 @@ export default async function runExecutor(
   }
 
   console.log(
-    `\n📤  Publishing docker image '${projectName}:latest' to repository '${dockerRepoOrUser}'...\n`
+    `\n📤  Publishing docker image '${projectName}:latest' to repository '${dockerRepoOrUser}'...\n`,
   );
   console.log(
     await spawnAsync(
-      `docker tag ${projectName}:latest ${dockerRepoOrUser}/${projectName}:latest`
-    )
+      `docker tag ${projectName}:latest ${dockerRepoOrUser}/${projectName}:latest`,
+    ),
   );
   console.log(
-    await spawnAsync(`docker push ${dockerRepoOrUser}/${projectName}:latest`)
+    await spawnAsync(`docker push ${dockerRepoOrUser}/${projectName}:latest`),
   );
 
   const version: string | undefined =
@@ -39,17 +38,17 @@ export default async function runExecutor(
 
   if (version !== undefined) {
     console.log(
-      `\n📤  Publishing docker image '${projectName}:${version}' to repository '${dockerRepoOrUser}'...\n`
+      `\n📤  Publishing docker image '${projectName}:${version}' to repository '${dockerRepoOrUser}'...\n`,
     );
     console.log(
       await spawnAsync(
-        `docker tag ${projectName}:${version} ${dockerRepoOrUser}/${projectName}:${version}`
-      )
+        `docker tag ${projectName}:${version} ${dockerRepoOrUser}/${projectName}:${version}`,
+      ),
     );
     console.log(
       await spawnAsync(
-        `docker push ${dockerRepoOrUser}/${projectName}:${version}`
-      )
+        `docker push ${dockerRepoOrUser}/${projectName}:${version}`,
+      ),
     );
   }
 

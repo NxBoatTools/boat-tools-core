@@ -1,4 +1,6 @@
-export interface CommonChainStageGeneratorSchema {
+import type { DataOnlyRecord } from '../../models/dataOnlyRecord';
+
+export interface CommonChainStageGeneratorSchema extends DataOnlyRecord {
   name: string;
   chainTarget: string;
   project: string;

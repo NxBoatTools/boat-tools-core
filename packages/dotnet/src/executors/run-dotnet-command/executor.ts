@@ -1,12 +1,10 @@
-import * as _ from 'underscore';
+import { existsSync } from 'fs';
 import * as path from 'path';
 import { ExecutorContext } from '@nrwl/devkit';
-import { existsSync } from 'fs';
 import { spawnAsync } from '@nx-boat-tools/common';
-
-import { DotNetCommandExecutorSchema } from './schema';
-import { getAllProjectsFromFile } from '../../utilities/slnFileHelper';
 import { updateCsprojFile } from '../../utilities/csprojFileHelper';
+import { getAllProjectsFromFile } from '../../utilities/slnFileHelper';
+import { DotNetCommandExecutorSchema } from './schema';
 
 const validActions: Array<string> = [
   'build',
@@ -24,7 +22,7 @@ const actionVerbs: { [key: string]: string } = {
 };
 
 async function updateCsprojIsPackable(
-  dotnetProjectPath: string
+  dotnetProjectPath: string,
 ): Promise<void> {
   const projPaths = getAllProjectsFromFile(dotnetProjectPath);
 
@@ -32,18 +30,18 @@ async function updateCsprojIsPackable(
     const currentProjPath = projPaths[x];
 
     await updateCsprojFile(currentProjPath, (doc) => {
-      if (_.isArray(doc.Project.PropertyGroup)) {
+      if (Array.isArray(doc.Project.PropertyGroup)) {
         doc.Project.PropertyGroup[0].IsPackable = true;
-      } else {
+      } else if (doc.Project.PropertyGroup !== undefined) {
         doc.Project.PropertyGroup.IsPackable = true;
       }
     });
   }
 }
 
-export async function runDotnetCommand(
+async function runDotnetCommand(
   options: DotNetCommandExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   let { srcPath, outputPath } = options;
   const { action, configuration, runtimeID, additionalArgs } = options;
@@ -53,13 +51,13 @@ export async function runDotnetCommand(
     throw new Error('You must specify a project!');
   }
 
-  if (!_.contains(validActions, action)) {
+  if (!validActions.includes(action)) {
     throw new Error('You must specify a valid action.');
   }
 
   if (srcPath === undefined || srcPath === '') {
     throw new Error(
-      'You must specify the location of the csproj file for the project.'
+      'You must specify the location of the csproj file for the project.',
     );
   }
 
@@ -74,7 +72,7 @@ export async function runDotnetCommand(
     throw new Error(`Unable to locate src path, '${srcPath}'`);
   }
 
-  if (action == 'build') {
+  if (action === 'build') {
     await updateCsprojIsPackable(srcPath);
   }
 
@@ -88,15 +86,15 @@ export async function runDotnetCommand(
   }
 
   args.push(
-    configuration === undefined ? '' : `--configuration ${configuration}`
+    configuration === undefined ? '' : `--configuration ${configuration}`,
   );
   args.push(runtimeID === undefined ? '' : `--runtime ${runtimeID}`);
   args.push(additionalArgs === undefined ? '' : additionalArgs);
 
-  const argString = _.without(args, '').join(' ');
+  const argString = args.filter((item) => item !== '').join(' ');
 
   console.log(
-    `${actionVerbs[action]} .Net Project '${context.projectName}'...\n`
+    `${actionVerbs[action]} .Net Project '${context.projectName}'...\n`,
   );
   console.log(await spawnAsync(`dotnet ${action} ${argString}`));
   console.log(`🎉${actionVerbs[action].substring(2)} complete!`);

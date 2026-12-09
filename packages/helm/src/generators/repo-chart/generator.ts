@@ -1,17 +1,17 @@
-import * as _ from 'underscore';
+import { spawnSync } from 'node:child_process';
 import * as path from 'path';
 import {
   ProjectConfiguration,
-  Tree,
   readProjectConfiguration,
+  Tree,
   updateProjectConfiguration,
 } from '@nrwl/devkit';
-import { spawnSync } from 'node:child_process';
-
-import { HelmRepoChartGeneratorSchema } from './schema';
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
 import { getHelmAppendedBuildTargets } from '../../utilities/projectConfigHelper';
+import { HelmRepoChartGeneratorSchema } from './schema';
 
-interface NormalizedSchema extends HelmRepoChartGeneratorSchema {
+interface NormalizedSchema
+  extends HelmRepoChartGeneratorSchema, DataOnlyRecord {
   projectConfig: ProjectConfiguration;
   projectDistPath: string;
   projectHelmPath: string;
@@ -21,22 +21,22 @@ interface NormalizedSchema extends HelmRepoChartGeneratorSchema {
 
 function normalizeOptions(
   tree: Tree,
-  options: HelmRepoChartGeneratorSchema
+  options: HelmRepoChartGeneratorSchema,
 ): NormalizedSchema {
   const projectConfig = readProjectConfiguration(tree, options.project);
   const projectDistPath = path.join('dist', projectConfig.root);
   const projectHelmPath = path.join(projectConfig.root, 'helm');
   const environmentsList = options.environments?.split(',') || [];
 
-  if (projectConfig.targets.copyHelmValues) {
+  if (projectConfig.targets?.copyHelmValues) {
     throw new Error(`${options.project} already has a copyHelmValues target.`);
   }
 
-  if (!_.contains(environmentsList, 'values')) {
+  if (!environmentsList.includes('values')) {
     environmentsList.push('values');
   }
 
-  const valuesFilesPaths = _.map(environmentsList, (environment: string) => {
+  const valuesFilesPaths = environmentsList.map((environment: string) => {
     const filename =
       environment === 'values' ? 'values.yaml' : `values-${environment}.yaml`;
     const valuesPath = path.join(projectConfig.root, 'helm', filename);
@@ -56,11 +56,11 @@ function normalizeOptions(
 
 export default async function (
   tree: Tree,
-  options: HelmRepoChartGeneratorSchema
+  options: HelmRepoChartGeneratorSchema,
 ) {
   const normalizedOptions = normalizeOptions(tree, options);
   const updatedTargets = getHelmAppendedBuildTargets(
-    normalizedOptions.projectConfig.targets,
+    normalizedOptions.projectConfig.targets ?? {},
     options.project,
     {
       projectDistPath: normalizedOptions.projectDistPath,
@@ -74,7 +74,7 @@ export default async function (
       runResourceName: normalizedOptions.runResourceName,
       runHostPort: normalizedOptions.runHostPort,
       runContainerPort: normalizedOptions.runContainerPort,
-    }
+    },
   );
 
   updateProjectConfiguration(tree, options.project, {
@@ -90,7 +90,7 @@ function createValuesFiles(tree: Tree, options: NormalizedSchema) {
   const args = ['show', 'values', `${options.repository}/${options.chart}`];
   const values = spawnSync('helm', args, { shell: true }).output.join('\n');
 
-  _.each(options.valuesFilesPaths, (valuesPath) => {
+  options.valuesFilesPaths.forEach((valuesPath) => {
     tree.write(valuesPath, values);
   });
 }

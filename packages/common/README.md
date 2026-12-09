@@ -25,8 +25,8 @@ Chain execute is an essential building block for the rest of Nx Boat Tools. With
 | `targets`     | `string[]` | `[]`                    | An array containing the other executors to call                             |
 | `preTargets`  | `string[]` | `[]`                    | An array containing additional targets to call before the main target block |
 | `postTargets` | `string[]` | `[]`                    | An array containing additional targets to call after the main target block  |
-| `stages`      | `object`   |                         | The stage definitions for the chain. See [Using Stages]() below.            |
-| `run`         | `string[]` | all non-explicit stages | An array what stages to run. See [Using Stages]() below.                    |
+| `stages`      | `object`   |                         | The stage definitions for the chain. See [Using Stages](<>) below.          |
+| `run`         | `string[]` | all non-explicit stages | An array what stages to run. See [Using Stages](<>) below.                  |
 
 #### Example:
 
@@ -42,36 +42,36 @@ First let's take a look at the workspace configuration below. It illustrates a `
       //...
       "targets": {
         "setup": {
-          "executor": "some-setup-executor"
+          "executor": "some-setup-executor",
           //...
         },
         "lint": {
-          "executor": "@nrwl/linter:eslint"
+          "executor": "@nrwl/linter:eslint",
           //...
         },
         "buildSrc": {
-          "executor": "@nrwl/node:package"
+          "executor": "@nrwl/node:package",
           //...
         },
         "special": {
-          "executor": "some-special-executor"
+          "executor": "some-special-executor",
           //...
         },
         "build": {
           "executor": "@nx-boat-tools/common:chain-execute",
           "options": {
-            "targets": ["lint", "buildSrc"]
+            "targets": ["lint", "buildSrc"],
           },
           "configurations": {
             "production": {
               "preTargets": ["setup"],
-              "postTargets": ["special"]
-            }
-          }
-        }
-      }
-    }
-  }
+              "postTargets": ["special"],
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -103,39 +103,39 @@ Stages allow you to control what parts of a chain get ran apart from configurati
       //...
       "targets": {
         "clean": {
-          "executor": "some-clean-executor"
+          "executor": "some-clean-executor",
           //...
         },
         "lint": {
-          "executor": "@nrwl/linter:eslint"
+          "executor": "@nrwl/linter:eslint",
           //...
         },
         "buildSrc": {
-          "executor": "@nrwl/node:package"
+          "executor": "@nrwl/node:package",
           //...
         },
         "preSpecial": {
-          "executor": "some-special-executor"
+          "executor": "some-special-executor",
           //...
         },
         "special": {
-          "executor": "some-special-executor"
+          "executor": "some-special-executor",
           //...
         },
         "postSpecial": {
-          "executor": "some-special-executor"
+          "executor": "some-special-executor",
           //...
         },
         "prePackage": {
-          "executor": "some-package-executor"
+          "executor": "some-package-executor",
           //...
         },
         "package": {
-          "executor": "some-package-executor"
+          "executor": "some-package-executor",
           //...
         },
         "pastPackage": {
-          "executor": "some-package-executor"
+          "executor": "some-package-executor",
           //...
         },
         "build": {
@@ -148,20 +148,20 @@ Stages allow you to control what parts of a chain get ran apart from configurati
               "special": {
                 "targets": ["preSpecial"],
                 "targets": ["special"],
-                "postTargets": ["postSpecial"]
+                "postTargets": ["postSpecial"],
               },
               "package": {
                 "explicit": true,
                 "targets": ["prePackage"],
                 "targets": ["package"],
-                "postTargets": ["postPackage"]
-              }
-            }
-          }
-        }
-      }
-    }
-  }
+                "postTargets": ["postPackage"],
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -230,20 +230,20 @@ The following is an example of what's added to the `workspace.json` for a projec
       "sourceRoot": "apps/my-app/src",
       "targets": {
         "build": {
-          "executor": "@nrwl/node:package"
+          "executor": "@nrwl/node:package",
           //...
         },
         "lint": {
-          "executor": "@nrwl/linter:eslint"
+          "executor": "@nrwl/linter:eslint",
           //...
         },
         "package": {
-          "executor": "some-package-executor"
-        }
+          "executor": "some-package-executor",
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 

@@ -1,13 +1,12 @@
+import { existsSync, mkdirSync } from 'fs';
 import * as path from 'path';
 import { ExecutorContext } from '@nrwl/devkit';
-import { existsSync, mkdirSync } from 'fs';
 import { getVersionForProject, spawnAsync } from '@nx-boat-tools/common';
-
 import { HelmPackageExecutorSchema } from './schema';
 
 export default async function runExecutor(
   options: HelmPackageExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   let { projectHelmPath, outputPath } = options;
   const { projectName, root } = context;
@@ -29,7 +28,7 @@ export default async function runExecutor(
 
   if (!existsSync(projectHelmPath)) {
     throw new Error(
-      `Unable to locate helm path for project, '${projectHelmPath}'`
+      `Unable to locate helm path for project, '${projectHelmPath}'`,
     );
   }
 
@@ -37,7 +36,7 @@ export default async function runExecutor(
 
   const projectPath: string = path.join(
     root,
-    context.workspace.projects[projectName].root
+    context.workspace.projects[projectName].root,
   );
   const version = getVersionForProject(projectPath, false);
 
@@ -53,7 +52,7 @@ export default async function runExecutor(
 
   console.log('');
   console.log(
-    await spawnAsync(`helm package ${projectHelmPath}/chart ${args}`)
+    await spawnAsync(`helm package ${projectHelmPath}/chart ${args}`),
   );
   console.log(`🎉 Helm package complete!`);
 

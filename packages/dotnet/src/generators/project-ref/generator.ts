@@ -1,17 +1,17 @@
-import * as _ from 'underscore';
 import * as path from 'path';
 import {
-  Tree,
   names,
   readJson,
   readProjectConfiguration,
+  Tree,
   writeJson,
 } from '@nrwl/devkit';
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
 import { create } from 'xmlbuilder2';
-
+import type { CsprojDocument } from '../../utilities/CsprojDocument';
 import { ProjectRefGeneratorSchema } from './schema';
 
-interface NormalizedSchema extends ProjectRefGeneratorSchema {
+interface NormalizedSchema extends ProjectRefGeneratorSchema, DataOnlyRecord {
   targetPackageJsonPath: string;
   targetProjectPath: string;
   referenceProjectPath: string;
@@ -21,31 +21,34 @@ interface NormalizedSchema extends ProjectRefGeneratorSchema {
 
 function normalizeOptions(
   tree: Tree,
-  options: ProjectRefGeneratorSchema
+  options: ProjectRefGeneratorSchema,
 ): NormalizedSchema {
   const { project, reference } = options;
 
   const targetProjectConfig = readProjectConfiguration(tree, project);
   const referenceProjectConfig = readProjectConfiguration(tree, reference);
 
+  const targetSourceRoot = targetProjectConfig.sourceRoot;
+  const referenceSourceRoot = referenceProjectConfig.sourceRoot;
+
+  if (targetSourceRoot === undefined || referenceSourceRoot === undefined) {
+    throw new Error(`${project} and ${reference} both need a sourceRoot.`);
+  }
+
   const targetPackageJsonPath = path.join(
     targetProjectConfig.root,
-    'package.json'
+    'package.json',
   );
   const referencePackageJsonPath = path.join(
     referenceProjectConfig.root,
-    'package.json'
+    'package.json',
   );
 
-  const targetProjectPath = getCsprojPath(
-    tree,
-    project,
-    targetProjectConfig.sourceRoot
-  );
+  const targetProjectPath = getCsprojPath(tree, project, targetSourceRoot);
   const referenceProjectPath = getCsprojPath(
     tree,
     reference,
-    referenceProjectConfig.sourceRoot
+    referenceSourceRoot,
   );
 
   const referencePackageJson = tree.exists(referencePackageJsonPath)
@@ -53,10 +56,10 @@ function normalizeOptions(
     : {};
   const referencePackageVersion = referencePackageJson?.version || '0.0.0';
 
-  const targetPathToRoot = _.map(
-    targetProjectConfig.sourceRoot.split(path.sep),
-    () => '..'
-  ).join('\\');
+  const targetPathToRoot = targetSourceRoot
+    .split(path.sep)
+    .map(() => '..')
+    .join('\\');
 
   return {
     ...options,
@@ -71,7 +74,7 @@ function normalizeOptions(
 function getCsprojPath(
   tree: Tree,
   project: string,
-  projectRoot: string
+  projectRoot: string,
 ): string {
   const projectNames = names(project);
 
@@ -79,7 +82,7 @@ function getCsprojPath(
 
   if (tree.exists(csprojPath)) {
     throw new Error(
-      `Unable to determine the csproj to reference for project ${project} because it has its own solution file.`
+      `Unable to determine the csproj to reference for project ${project} because it has its own solution file.`,
     );
   }
 
@@ -87,7 +90,7 @@ function getCsprojPath(
 
   if (!tree.exists(csprojPath)) {
     throw new Error(
-      `Cannot find the csproj to reference for project ${project}. File does not exist: ${csprojPath}`
+      `Cannot find the csproj to reference for project ${project}. File does not exist: ${csprojPath}`,
     );
   }
 
@@ -111,7 +114,7 @@ function updatePackageJson(tree: Tree, normalizedOptions: NormalizedSchema) {
 
 async function addCsprojReference(
   tree: Tree,
-  normalizedOptions: NormalizedSchema
+  normalizedOptions: NormalizedSchema,
 ): Promise<void> {
   const { targetPathToRoot, targetProjectPath, referenceProjectPath } =
     normalizedOptions;
@@ -120,13 +123,13 @@ async function addCsprojReference(
 
   if (csprojBuffer === null) {
     throw new Error(
-      `Unable to read the csproj file specified, '${targetProjectPath}'`
+      `Unable to read the csproj file specified, '${targetProjectPath}'`,
     );
   }
 
   let xmlString = csprojBuffer.toString();
   let xmlDoc = create(xmlString);
-  const doc: any = xmlDoc.end({ format: 'object' });
+  const doc = xmlDoc.end({ format: 'object' }) as unknown as CsprojDocument;
 
   const itemGroupToAdd = {
     ProjectReference: {
@@ -139,21 +142,19 @@ async function addCsprojReference(
   if (doc.Project.ItemGroup === undefined) {
     doc.Project.ItemGroup = itemGroupToAdd;
   } else {
-    const itemGroups = !_.isArray(doc.Project.ItemGroup)
+    const itemGroups = !Array.isArray(doc.Project.ItemGroup)
       ? [doc.Project.ItemGroup]
       : doc.Project.ItemGroup;
 
-    const projectRefItemGroup = _.find(
-      itemGroups,
-      (itemGroup) => itemGroup.ProjectReference !== undefined
+    const projectRefItemGroup = itemGroups.find(
+      (itemGroup) => itemGroup.ProjectReference !== undefined,
     );
 
     if (projectRefItemGroup === undefined) {
       itemGroups.push(itemGroupToAdd);
     } else {
-      const projectRefs = !_.isArray(projectRefItemGroup.ProjectReference)
-        ? [projectRefItemGroup.ProjectReference]
-        : projectRefItemGroup.ProjectReference;
+      const existing = projectRefItemGroup.ProjectReference ?? [];
+      const projectRefs = Array.isArray(existing) ? existing : [existing];
 
       projectRefs.push(itemGroupToAdd.ProjectReference);
 

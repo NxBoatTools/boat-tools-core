@@ -1,14 +1,11 @@
 import * as path from 'path';
 import { ExecutorContext } from '@nrwl/devkit';
 import { spawnAsync } from '@nx-boat-tools/common';
-
 import { HelmInstallRepoChartExecutorSchema } from './schema';
-
-import _ = require('underscore');
 
 export default async function runExecutor(
   options: HelmInstallRepoChartExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   let { valuesFilePaths } = options;
   const { repository, chart, dryRun } = options;
@@ -27,29 +24,27 @@ export default async function runExecutor(
   }
 
   valuesFilePaths =
-    valuesFilePaths != undefined
-      ? _.map(valuesFilePaths, (valuesFilePath) =>
-          path.join(root, valuesFilePath)
-        )
+    valuesFilePaths != null
+      ? valuesFilePaths.map((valuesFilePath) => path.join(root, valuesFilePath))
       : [];
 
   console.log(`\n👷 Installing helm chart '${repository}/${chart}'...`);
 
   const args = ['-i --verify'];
 
-  _.each(valuesFilePaths, (valuesFilePath) => {
+  valuesFilePaths.forEach((valuesFilePath) => {
     args.push(`-f ${valuesFilePath}`);
   });
 
-  if (dryRun == true) {
+  if (dryRun === true) {
     args.push('--dry-run');
   }
 
   console.log('');
   console.log(
     await spawnAsync(
-      `helm upgrade ${projectName} ${repository}/${chart} ${args.join(' ')}`
-    )
+      `helm upgrade ${projectName} ${repository}/${chart} ${args.join(' ')}`,
+    ),
   );
   console.log(`🎉 Helm install complete!`);
 

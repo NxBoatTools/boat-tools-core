@@ -1,15 +1,14 @@
-import * as _ from 'underscore';
 import {
   ProjectConfiguration,
-  Tree,
   readProjectConfiguration,
+  Tree,
   updateProjectConfiguration,
 } from '@nrwl/devkit';
-
-import { CommonChainGeneratorSchema } from './schema';
+import type { DataOnlyRecord } from '../../models/dataOnlyRecord';
 import { appendToChainTargets } from '../../utilities/chainTargetHelpers';
+import { CommonChainGeneratorSchema } from './schema';
 
-interface NormalizedSchema extends CommonChainGeneratorSchema {
+interface NormalizedSchema extends CommonChainGeneratorSchema, DataOnlyRecord {
   projectConfig: ProjectConfiguration;
   targetsList: string[];
   preTargetsList: string[];
@@ -18,7 +17,7 @@ interface NormalizedSchema extends CommonChainGeneratorSchema {
 
 function normalizeOptions(
   tree: Tree,
-  options: CommonChainGeneratorSchema
+  options: CommonChainGeneratorSchema,
 ): NormalizedSchema {
   const { project, targets, preTargets, postTargets } = options;
   const projectConfig = readProjectConfiguration(tree, project);
@@ -38,7 +37,7 @@ function normalizeOptions(
 
 export default async function (
   tree: Tree,
-  options: CommonChainGeneratorSchema
+  options: CommonChainGeneratorSchema,
 ) {
   const normalizedOptions = normalizeOptions(tree, options);
 
@@ -46,7 +45,7 @@ export default async function (
     normalizedOptions;
 
   const targets = {
-    ...appendToChainTargets(normalizedOptions.projectConfig.targets, {
+    ...appendToChainTargets(normalizedOptions.projectConfig.targets ?? {}, {
       [name]: {
         preTargetsToAdd: preTargetsList,
         targetsToAdd: targetsList,
@@ -55,13 +54,12 @@ export default async function (
     }),
   };
 
-  const sortetTargetKeys = _.keys(targets).sort();
+  const sortetTargetKeys = Object.keys(targets).sort();
 
   updateProjectConfiguration(tree, options.project, {
     ...normalizedOptions.projectConfig,
-    targets: _.object(
-      sortetTargetKeys,
-      sortetTargetKeys.map((key) => targets[key])
+    targets: Object.fromEntries(
+      sortetTargetKeys.map((key) => [key, targets[key]]),
     ),
   });
 }

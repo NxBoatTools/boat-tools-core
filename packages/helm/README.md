@@ -56,12 +56,12 @@ The following workspace configuration illustrates a possible helm `copyValues` t
           "executor": "@nx-boat-tools/helm:copyValues",
           "options": {
             "projectHelmPath": "apps/example/helm",
-            "outputPath": "dist/apps/example/helm/values"
-          }
-        }
-      }
-    }
-  }
+            "outputPath": "dist/apps/example/helm/values",
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -104,17 +104,17 @@ The following workspace configuration illustrates a possible helm `installLocalC
           "executor": "@nx-boat-tools/helm:installLocalChart",
           "options": {
             "projectHelmPath": "apps/example/helm",
-            "valuesFilePaths": "apps/example/helm/values.yaml"
+            "valuesFilePaths": "apps/example/helm/values.yaml",
           },
           "configurations": {
             "dev": {
-              "valuesFilePaths": "apps/example/helm/values-dev.yaml"
-            }
-          }
-        }
-      }
-    }
-  }
+              "valuesFilePaths": "apps/example/helm/values-dev.yaml",
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -159,17 +159,17 @@ The following workspace configuration illustrates a possible helm `installRepoCh
           "options": {
             "repository": "bitnami",
             "chart": "mysql",
-            "valuesFilePaths": "apps/example/helm/values.yaml"
+            "valuesFilePaths": "apps/example/helm/values.yaml",
           },
           "configurations": {
             "dev": {
-              "valuesFilePaths": "apps/example/helm/values-dev.yaml"
-            }
-          }
-        }
-      }
-    }
-  }
+              "valuesFilePaths": "apps/example/helm/values-dev.yaml",
+            },
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -209,12 +209,12 @@ The following workspace configuration illustrates a possible helm `lint` target 
         "lintHelmChart": {
           "executor": "@nx-boat-tools/helm:lint",
           "options": {
-            "projectHelmPath": "apps/example/helm"
-          }
-        }
-      }
-    }
-  }
+            "projectHelmPath": "apps/example/helm",
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -254,12 +254,12 @@ The following workspace configuration illustrates a possible helm `package` targ
           "executor": "@nx-boat-tools/helm:package",
           "options": {
             "projectHelmPath": "apps/example/helm",
-            "outputPath": "dist/apps/example/helm/chart"
-          }
-        }
-      }
-    }
-  }
+            "outputPath": "dist/apps/example/helm/chart",
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -303,12 +303,12 @@ The following workspace configuration illustrates a possible helm `portForward` 
           "options": {
             "resourceName": "service/example/",
             "hostPort": 8080,
-            "containerPort": 80
-          }
-        }
-      }
-    }
-  }
+            "containerPort": 80,
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -346,11 +346,11 @@ The following workspace configuration illustrates a possible helm `uninstall` ta
       //...
       "targets": {
         "uninstallHelmChart": {
-          "executor": "@nx-boat-tools/helm:uninstall"
-        }
-      }
-    }
-  }
+          "executor": "@nx-boat-tools/helm:uninstall",
+        },
+      },
+    },
+  },
 }
 ```
 
@@ -432,13 +432,13 @@ The following is a full example of what's added to the project configuration for
       "sourceRoot": "apps/my-app/src",
       "targets": {
         "build": {
-          "executor": "@nrwl/node:package"
+          "executor": "@nrwl/node:package",
           //...
-        }
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 
@@ -459,34 +459,34 @@ The following is a full example of what's added to the project configuration for
             "targets": ["buildSrc"],
             "stages": {
               "helmChart": {
-                "targets": ["lintHelmChart"]
-              }
-            }
-          }
+                "targets": ["lintHelmChart"],
+              },
+            },
+          },
         },
         "buildSrc": {
-          "executor": "@nrwl/node:package"
+          "executor": "@nrwl/node:package",
           //...
         },
         "copyHelmValues": {
           "executor": "@nx-boat-tools/helm:copyValues",
           "options": {
             "projectHelmPath": "apps/my-app/helm",
-            "distPath": "dist/apps/my-app/helm/values"
-          }
+            "distPath": "dist/apps/my-app/helm/values",
+          },
         },
         "installHelmChart": {
           "executor": "@nx-boat-tools/helm:installLocalChart",
           "options": {
             "projectHelmPath": "apps/my-app/helm",
-            "valuesFilePaths": ["apps/my-app/helm/values.yaml"]
-          }
+            "valuesFilePaths": ["apps/my-app/helm/values.yaml"],
+          },
         },
         "lintHelmChart": {
           "executor": "@nx-boat-tools/helm:lint",
           "options": {
-            "projectHelmPath": "apps/my-app/helm"
-          }
+            "projectHelmPath": "apps/my-app/helm",
+          },
         },
         "package": {
           "executor": "@nx-boat-tools/common:chain-execute",
@@ -494,20 +494,20 @@ The following is a full example of what's added to the project configuration for
             "targets": ["packageSrc"],
             "stages": {
               "helmChart": {
-                "targets": ["copyHelmValues", "packageHelmChart"]
-              }
-            }
-          }
+                "targets": ["copyHelmValues", "packageHelmChart"],
+              },
+            },
+          },
         },
         "packageHelmChart": {
           "executor": "@nx-boat-tools/helm:package",
           "options": {
             "projectHelmPath": "apps/my-app/helm",
-            "distPath": "dist/apps/my-app/helm/chart"
-          }
+            "distPath": "dist/apps/my-app/helm/chart",
+          },
         },
         "packageSrc": {
-          "executor": "@nrwl/node:package"
+          "executor": "@nrwl/node:package",
           //...
         },
         "portForwardToMinikube": {
@@ -515,27 +515,23 @@ The following is a full example of what's added to the project configuration for
           "options": {
             "resourceName": "service/my-app",
             "hostPort": 8080,
-            "containerPort": 80
-          }
+            "containerPort": 80,
+          },
         },
         "runHelmChart": {
           "executor": "@nx-boat-tools/common:chain-execute",
           "options": {
-            "postTargets": [
-              "installHelmChart",
-              "portForwardToMinikube",
-              "uninstallHelmChart"
-            ]
-          }
+            "postTargets": ["installHelmChart", "portForwardToMinikube", "uninstallHelmChart"],
+          },
         },
         "uninstallHelmChart": {
           "executor": "@nx-boat-tools/helm:uninstall",
-          "options": {}
-        }
+          "options": {},
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 
@@ -610,13 +606,13 @@ The following is a full example of what's added to the project configuration for
       "sourceRoot": "apps/my-app/src",
       "targets": {
         "build": {
-          "executor": "@nrwl/node:package"
+          "executor": "@nrwl/node:package",
           //...
-        }
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 
@@ -632,23 +628,23 @@ The following is a full example of what's added to the project configuration for
       "sourceRoot": "apps/my-app/src",
       "targets": {
         "build": {
-          "executor": "@nrwl/node:package"
+          "executor": "@nrwl/node:package",
           //...
         },
         "copyHelmValues": {
           "executor": "@nx-boat-tools/helm:copyValues",
           "options": {
             "projectHelmPath": "apps/my-app/helm",
-            "distPath": "dist/apps/my-app/helm/values"
-          }
+            "distPath": "dist/apps/my-app/helm/values",
+          },
         },
         "installHelmChart": {
           "executor": "@nx-boat-tools/helm:installRepoChart",
           "options": {
             "repository": "bitnami",
             "chart": "mysql",
-            "valuesFilePaths": ["apps/my-app/helm/values.yaml"]
-          }
+            "valuesFilePaths": ["apps/my-app/helm/values.yaml"],
+          },
         },
         "package": {
           "executor": "@nx-boat-tools/common:chain-execute",
@@ -656,13 +652,13 @@ The following is a full example of what's added to the project configuration for
             "targets": ["packageSrc"],
             "stages": {
               "helmChart": {
-                "targets": ["copyHelmValues"]
-              }
-            }
-          }
+                "targets": ["copyHelmValues"],
+              },
+            },
+          },
         },
         "packageSrc": {
-          "executor": "@nrwl/node:package"
+          "executor": "@nrwl/node:package",
           //...
         },
         "portForwardToMinikube": {
@@ -670,27 +666,23 @@ The following is a full example of what's added to the project configuration for
           "options": {
             "resourceName": "service/my-app",
             "hostPort": 8080,
-            "containerPort": 80
-          }
+            "containerPort": 80,
+          },
         },
         "runHelmChart": {
           "executor": "@nx-boat-tools/common:chain-execute",
           "options": {
-            "postTargets": [
-              "installHelmChart",
-              "portForwardToMinikube",
-              "uninstallHelmChart"
-            ]
-          }
+            "postTargets": ["installHelmChart", "portForwardToMinikube", "uninstallHelmChart"],
+          },
         },
         "uninstallHelmChart": {
           "executor": "@nx-boat-tools/helm:uninstall",
-          "options": {}
-        }
+          "options": {},
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 
@@ -775,80 +767,76 @@ The following is a full example of what's added to the project configuration whe
           "options": {
             "stages": {
               "helmChart": {
-                "targets": ["lintHelmChart"]
-              }
-            }
-          }
+                "targets": ["lintHelmChart"],
+              },
+            },
+          },
         },
         "copyHelmValues": {
           "executor": "@nx-boat-tools/helm:copyValues",
           "options": {
             "projectHelmPath": "apps/my-app/helm",
-            "distPath": "dist/apps/my-app/helm/values"
-          }
+            "distPath": "dist/apps/my-app/helm/values",
+          },
         },
         "installHelmChart": {
           "executor": "@nx-boat-tools/helm:installLocalChart",
           "options": {
             "projectHelmPath": "apps/my-app/helm",
-            "valuesFilePaths": ["apps/my-app/helm/values.yaml"]
-          }
+            "valuesFilePaths": ["apps/my-app/helm/values.yaml"],
+          },
         },
         "lintHelmChart": {
           "executor": "@nx-boat-tools/helm:lint",
           "options": {
-            "projectHelmPath": "apps/my-app/helm"
-          }
+            "projectHelmPath": "apps/my-app/helm",
+          },
         },
         "package": {
           "executor": "@nx-boat-tools/common:chain-execute",
           "options": {
             "stages": {
               "helmChart": {
-                "targets": ["copyHelmValues", "packageHelmChart"]
-              }
-            }
-          }
+                "targets": ["copyHelmValues", "packageHelmChart"],
+              },
+            },
+          },
         },
         "packageHelmChart": {
           "executor": "@nx-boat-tools/helm:package",
           "options": {
             "projectHelmPath": "apps/my-app/helm",
-            "distPath": "dist/apps/my-app/helm/chart"
-          }
+            "distPath": "dist/apps/my-app/helm/chart",
+          },
         },
         "portForwardToMinikube": {
           "executor": "@nx-boat-tools/helm:portForward",
           "options": {
             "resourceName": "service/my-app",
             "hostPort": 8080,
-            "containerPort": 80
-          }
+            "containerPort": 80,
+          },
         },
         "runHelmChart": {
           "executor": "@nx-boat-tools/common:chain-execute",
           "options": {
-            "postTargets": [
-              "installHelmChart",
-              "portForwardToMinikube",
-              "uninstallHelmChart"
-            ]
-          }
+            "postTargets": ["installHelmChart", "portForwardToMinikube", "uninstallHelmChart"],
+          },
         },
         "uninstallHelmChart": {
           "executor": "@nx-boat-tools/helm:uninstall",
-          "options": {}
+          "options": {},
         },
         "version": {
           "executor": "@@jscutlery/semver:version",
           "options": {
-            "commitMessageFormat": "chore(${projectName}): release version ${version}"
-          }
-        }
+            "commitMessageFormat": "chore(${projectName}): release version ${version}",
+          },
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 
@@ -927,59 +915,55 @@ The following is a full example of what's added to the project configuration whe
           "executor": "@nx-boat-tools/helm:copyValues",
           "options": {
             "projectHelmPath": "apps/my-app/helm",
-            "distPath": "dist/apps/my-app/helm/values"
-          }
+            "distPath": "dist/apps/my-app/helm/values",
+          },
         },
         "installHelmChart": {
           "executor": "@nx-boat-tools/helm:installRepoChart",
           "options": {
             "repository": "bitnami",
             "chart": "mysql",
-            "valuesFilePaths": ["apps/my-app/helm/values.yaml"]
-          }
+            "valuesFilePaths": ["apps/my-app/helm/values.yaml"],
+          },
         },
         "package": {
           "executor": "@nx-boat-tools/common:chain-execute",
           "options": {
             "stages": {
               "helmChart": {
-                "targets": ["copyHelmValues"]
-              }
-            }
-          }
+                "targets": ["copyHelmValues"],
+              },
+            },
+          },
         },
         "portForwardToMinikube": {
           "executor": "@nx-boat-tools/helm:portForward",
           "options": {
             "resourceName": "service/my-app",
             "hostPort": 8080,
-            "containerPort": 80
-          }
+            "containerPort": 80,
+          },
         },
         "runHelmChart": {
           "executor": "@nx-boat-tools/common:chain-execute",
           "options": {
-            "postTargets": [
-              "installHelmChart",
-              "portForwardToMinikube",
-              "uninstallHelmChart"
-            ]
-          }
+            "postTargets": ["installHelmChart", "portForwardToMinikube", "uninstallHelmChart"],
+          },
         },
         "uninstallHelmChart": {
           "executor": "@nx-boat-tools/helm:uninstall",
-          "options": {}
+          "options": {},
         },
         "version": {
           "executor": "@@jscutlery/semver:version",
           "options": {
-            "commitMessageFormat": "chore(${projectName}): release version ${version}"
-          }
-        }
+            "commitMessageFormat": "chore(${projectName}): release version ${version}",
+          },
+        },
       },
-      "tags": ""
-    }
-  }
+      "tags": "",
+    },
+  },
 }
 ```
 

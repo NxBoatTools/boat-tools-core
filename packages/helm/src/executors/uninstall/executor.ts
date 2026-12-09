@@ -1,11 +1,10 @@
 import { ExecutorContext } from '@nrwl/devkit';
 import { spawnAsync } from '@nx-boat-tools/common';
-
 import { HelmUninstallRepoChartExecutorSchema } from './schema';
 
 export default async function runExecutor(
   options: HelmUninstallRepoChartExecutorSchema,
-  context: ExecutorContext
+  context: ExecutorContext,
 ) {
   const { dryRun } = options;
   const { projectName } = context;

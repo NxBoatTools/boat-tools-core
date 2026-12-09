@@ -1,28 +1,17 @@
-import * as _ from 'underscore';
-import {
-  ChainExecutorStage,
-  appendToChainTargets,
-} from '@nx-boat-tools/common';
+import * as path from 'path';
 import { TargetConfiguration } from '@nrwl/devkit';
-import path = require('path');
-
-export interface HelmTargetsConfig {
-  projectDistPath: string;
-  projectHelmPath: string;
-  runBuildTarget: string;
-  runResourceName?: string;
-  runHostPort?: number;
-  runContainerPort?: number;
-  runValuesPaths: Array<string>;
-  repository?: string;
-  chart?: string;
-}
+import {
+  appendToChainTargets,
+  ChainExecutorStage,
+  NamedChainExecutorStages,
+} from '@nx-boat-tools/common';
+import { HelmTargetsConfig } from './HelmTargetsConfig';
 
 export function getHelmAppendedBuildTargets(
   projectTargets: { [targetName: string]: TargetConfiguration },
   projectName: string,
   helmTargetsConfig: HelmTargetsConfig,
-  isLocalChart = false
+  isLocalChart = false,
 ): { [targetName: string]: TargetConfiguration } {
   verifyConfig(helmTargetsConfig, projectName, isLocalChart);
 
@@ -41,7 +30,7 @@ export function getHelmAppendedBuildTargets(
   let localChartTargets = {};
   let repoChartTargets = {};
 
-  const buildStages =
+  const buildStages: NamedChainExecutorStages =
     helmTargetsConfig.runBuildTarget === undefined
       ? {}
       : {
@@ -143,18 +132,20 @@ export function getHelmAppendedBuildTargets(
     ...repoChartTargets,
   };
 
-  const sortetTargetKeys = _.keys(targets).sort();
+  const sortetTargetKeys = Object.keys(targets).sort();
 
-  return _.object(
-    sortetTargetKeys,
-    sortetTargetKeys.map((key) => targets[key])
+  return Object.fromEntries(
+    sortetTargetKeys.map((key) => [
+      key,
+      (targets as Record<string, TargetConfiguration>)[key],
+    ]),
   );
 }
 
 function verifyConfig(
   config: HelmTargetsConfig,
   projectName: string,
-  isLocalChart: boolean
+  isLocalChart: boolean,
 ) {
   if (projectName === undefined) {
     throw new Error('No project specified.');
@@ -173,7 +164,7 @@ function verifyConfig(
     (config.repository === undefined || config.chart === undefined)
   ) {
     throw new Error(
-      'You must secify both a repository and chart for a remote chart.'
+      'You must secify both a repository and chart for a remote chart.',
     );
   }
 

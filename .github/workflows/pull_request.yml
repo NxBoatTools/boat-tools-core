@@ -25,7 +25,7 @@ jobs:
       with:
         dotnet-version: | 
           6.0.x
-          7.0.x
+          10.0.x
         include-prerelease: true
     - name: Build affected
       env:
@@ -39,7 +39,7 @@ jobs:
         corepack enable
         make format base_ref=$BASE_REF commit=true commit-branch=$HEAD_REF
         make templates -B
-        make base_ref=$BASE_REF
+        make build base_ref=$BASE_REF
     - uses: codecov/codecov-action@v2
       with:
         token: ${{ secrets.CODECOV_TOKEN }}

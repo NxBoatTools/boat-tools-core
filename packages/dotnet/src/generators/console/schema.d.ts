@@ -1,4 +1,6 @@
-export interface ConsoleAppGeneratorSchema {
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
+
+export interface ConsoleAppGeneratorSchema extends DataOnlyRecord {
   name: string;
   tags?: string;
   directory?: string;

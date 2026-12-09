@@ -1,4 +1,4 @@
 {
-  "plugins": ["prettier-plugin-import-sort"],
+  "plugins": ["@ianvs/prettier-plugin-sort-imports"],
   "singleQuote": true
 }

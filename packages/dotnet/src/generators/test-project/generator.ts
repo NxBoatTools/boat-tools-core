@@ -1,19 +1,20 @@
 import * as path from 'path';
+import { createTarget } from '@jscutlery/semver/src/generators/install/utils/create-target';
 import {
-  ProjectConfiguration,
-  Tree,
   addDependenciesToPackageJson,
   addProjectConfiguration,
   generateFiles,
   getWorkspaceLayout,
   names,
+  ProjectConfiguration,
+  Tree,
 } from '@nrwl/devkit';
-import { createTarget } from '@jscutlery/semver/src/generators/install/utils/create-target';
-
+import type { DataOnlyRecord } from '@nx-boat-tools/common';
 import testGenerator from '../test/generator';
 import { DotnetTestProjectGeneratorSchema } from './schema';
 
-interface NormalizedSchema extends DotnetTestProjectGeneratorSchema {
+interface NormalizedSchema
+  extends DotnetTestProjectGeneratorSchema, DataOnlyRecord {
   projectName: string;
   projectRoot: string;
   projectDirectory: string;
@@ -22,7 +23,7 @@ interface NormalizedSchema extends DotnetTestProjectGeneratorSchema {
   rootDir: string;
 }
 
-interface TemplateOptions extends NormalizedSchema {
+interface TemplateOptions extends NormalizedSchema, DataOnlyRecord {
   name: string;
   className: string;
   propertyName: string;
@@ -33,7 +34,7 @@ interface TemplateOptions extends NormalizedSchema {
 
 function normalizeOptions(
   tree: Tree,
-  options: DotnetTestProjectGeneratorSchema
+  options: DotnetTestProjectGeneratorSchema,
 ): NormalizedSchema {
   const layout = getWorkspaceLayout(tree);
 
@@ -81,7 +82,7 @@ function addManualProjectFiles(tree: Tree, templateOptions: TemplateOptions) {
     tree,
     path.join(...pathParts),
     templateOptions.projectRoot,
-    templateOptions
+    templateOptions,
   );
 }
 
@@ -91,13 +92,13 @@ function addProjectDependencies(tree: Tree) {
     {},
     {
       '@jscutlery/semver': 'latest',
-    }
+    },
   );
 }
 
 export default async function (
   tree: Tree,
-  options: DotnetTestProjectGeneratorSchema
+  options: DotnetTestProjectGeneratorSchema,
 ) {
   const normalizedOptions = normalizeOptions(tree, options);
   const projectConfig: ProjectConfiguration = {
@@ -118,7 +119,7 @@ export default async function (
     tree,
     normalizedOptions.projectName,
     projectConfig,
-    normalizedOptions.standaloneConfig
+    normalizedOptions.standaloneConfig,
   );
   addFiles(tree, normalizedOptions);
   await testGenerator(tree, {
